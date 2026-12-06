@@ -9,10 +9,12 @@
   :root{
     --ink:#16202B;
     --ink-soft:#3A4753;
-    --muted:#6B7780;
+    --muted:#5F6A73;
     --line:#D8DEDC;
     --paper:#EFF2F1;
     --card:#FFFFFF;
+    --paper-2:#E9EDEC;
+    --on-ink-muted:#8FA2B0;
     --ok:#0F6E4F;
     --ok-bg:#E4F1EB;
     --warn:#9A4C15;
@@ -36,36 +38,36 @@
   /* ── Location band ── */
   .band{
     background:var(--ink);color:#fff;
-    margin:0 -16px 20px;padding:18px 20px 16px;
+    margin:0 -16px 20px;padding:16px 20px;
   }
   .band .eyebrow{
-    font-family:var(--mono);font-size:12px;letter-spacing:.14em;
-    text-transform:uppercase;color:#8FA2B0;margin:0 0 4px;
+    font-family:var(--mono);font-size:12px;
+    color:var(--on-ink-muted);margin:0 0 4px;
   }
-  .band .place{font-size:21px;font-weight:600;margin:0;line-height:1.3}
+  .band .place{font-size:20px;font-weight:500;margin:0;line-height:1.3}
 
   /* ── General ── */
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
-  h2{font-size:17px;font-weight:600;margin:0 0 6px}
-  .note{font-size:13.5px;color:var(--muted);margin:0 0 16px;line-height:1.55}
-  .row{display:flex;gap:10px;flex-wrap:wrap}
-  label{display:block;font-size:13px;font-weight:600;color:var(--ink-soft);margin:0 0 6px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
+  h2{font-size:18px;font-weight:500;margin:0 0 4px}
+  .note{font-size:14px;color:var(--muted);margin:0 0 16px;line-height:1.5}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  label{display:block;font-size:13px;font-weight:500;color:var(--ink-soft);margin:0 0 8px}
   input{
-    width:100%;padding:14px;font-size:17px;font-family:var(--mono);
+    width:100%;padding:12px;font-size:18px;font-family:var(--mono);
     border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);
   }
   input:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
-  .field{margin-bottom:14px}
+  .field{margin-bottom:16px}
 
   button{
-    font-family:inherit;font-size:17px;font-weight:600;
+    font-family:inherit;font-size:18px;font-weight:500;
     border-radius:10px;border:1px solid transparent;
     cursor:pointer;width:100%;
   }
   button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
   button:disabled{opacity:.45;cursor:not-allowed}
 
-  .section-label{font-size:13px;font-weight:600;color:var(--ink-soft);margin:0 0 8px}
+  .section-label{font-size:13px;font-weight:500;color:var(--ink-soft);margin:0 0 8px}
 
   /* ── Selectable buttons (tapping only selects; it does not submit) ── */
   .btn-toggle{
@@ -73,31 +75,31 @@
     border:1px solid var(--line);
     display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
   }
-  .btn-toggle .sub{font-size:11.5px;font-weight:400;color:var(--muted);font-family:var(--mono)}
+  .btn-toggle .sub{font-size:12px;font-weight:400;color:var(--muted);font-family:var(--mono)}
   .btn-toggle.selected{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .btn-toggle.selected .sub{color:#9FB1BE}
+  .btn-toggle.selected .sub{color:var(--on-ink-muted)}
 
   .btn-punch{flex:1 1 0;min-height:76px}
 
-  .loc-row{margin-bottom:6px}
-  .btn-loc{flex:1 1 auto;min-width:0;min-height:48px;padding:10px;font-size:14.5px;font-weight:500}
+  .loc-row{margin-bottom:20px}
+  .btn-loc{flex:1 1 auto;min-width:0;min-height:48px;padding:8px 12px;font-size:14px;font-weight:500}
 
   .btn-submit{min-height:56px;background:var(--ink);color:#fff;margin-top:4px}
   .btn-submit:disabled{opacity:.35}
 
-  .btn-sm{min-height:48px;padding:12px;background:#fff;border-color:var(--line);color:var(--ink-soft);font-size:14.5px;font-weight:500}
-  .btn-primary{min-height:54px;background:var(--ink);color:#fff}
+  .btn-sm{min-height:48px;padding:12px;background:#fff;border-color:var(--line);color:var(--ink-soft);font-size:14px;font-weight:500}
+  .btn-primary{min-height:56px;background:var(--ink);color:#fff}
   .btn-text{min-height:44px;background:none;border:none;color:var(--muted);font-size:14px;font-weight:500;text-decoration:underline}
   a.btn-text{display:block;text-align:center;padding:12px 0}
 
   /* ── Location status ── */
   .geo{
-    display:flex;align-items:flex-start;gap:9px;
-    padding:11px 13px;border-radius:8px;margin-bottom:16px;
-    font-size:13.5px;line-height:1.5;
+    display:flex;align-items:flex-start;gap:8px;
+    padding:12px 16px;border-radius:8px;margin-bottom:16px;
+    font-size:14px;line-height:1.5;
   }
-  .geo .dot{width:9px;height:9px;border-radius:50%;flex:0 0 auto;margin-top:6px}
-  .geo.pending{background:#E9EDEC;color:var(--ink-soft)}
+  .geo .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;margin-top:6px}
+  .geo.pending{background:var(--paper-2);color:var(--ink-soft)}
   .geo.pending .dot{background:var(--muted);animation:pulse 1.1s ease-in-out infinite}
   .geo.ok{background:var(--ok-bg);color:var(--ok)}
   .geo.ok .dot{background:var(--ok)}
@@ -109,7 +111,7 @@
   .stub{
     position:relative;background:var(--card);
     border:1px solid var(--line);border-left:none;border-radius:0 10px 10px 0;
-    padding:22px 20px 20px 26px;margin-left:11px;
+    padding:24px 20px 20px 24px;margin-left:11px;
   }
   .stub::before{
     content:"";position:absolute;left:-11px;top:0;bottom:0;width:11px;
@@ -121,18 +123,18 @@
   }
   .stamp{
     display:inline-block;padding:4px 12px;border:2px solid currentColor;border-radius:4px;
-    font-size:14px;font-weight:700;letter-spacing:.1em;margin-bottom:14px;
+    font-size:14px;font-weight:600;margin-bottom:16px;
   }
   .stamp.in{color:var(--ok)}
   .stamp.out{color:var(--ink)}
   .clock{font-family:var(--mono);font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1;margin:0}
-  .date{font-family:var(--mono);font-size:13.5px;color:var(--muted);margin:7px 0 18px}
-  .meta{border-top:1px solid var(--line);padding-top:13px;font-size:13.5px}
-  .meta div{display:flex;justify-content:space-between;gap:14px;padding:3px 0}
+  .date{font-family:var(--mono);font-size:14px;color:var(--muted);margin:8px 0 20px}
+  .meta{border-top:1px solid var(--line);padding-top:12px;font-size:14px}
+  .meta div{display:flex;justify-content:space-between;gap:16px;padding:4px 0}
   .meta dt{color:var(--muted)}
   .meta dd{margin:0;text-align:right;font-family:var(--mono);color:var(--ink-soft)}
 
-  .msg{padding:12px 14px;border-radius:8px;font-size:14px;margin-bottom:14px;line-height:1.55}
+  .msg{padding:12px 16px;border-radius:8px;font-size:14px;margin-bottom:16px;line-height:1.5}
   .msg.err{background:var(--err-bg);color:var(--err)}
   .msg.warn{background:var(--warn-bg);color:var(--warn)}
   .msg.ok{background:var(--ok-bg);color:var(--ok)}
@@ -141,20 +143,30 @@
   /* ── Update notice: dismissible, shown once per new message ── */
   .notice{
     background:#fff;border:1px solid var(--ink);border-radius:10px;
-    padding:14px 16px;margin-bottom:16px;
+    padding:16px;margin-bottom:16px;
   }
   .notice .eyebrow{
-    font-family:var(--mono);font-size:11px;letter-spacing:.1em;text-transform:uppercase;
-    color:var(--muted);margin:0 0 6px;
+    font-family:var(--mono);font-size:12px;
+    color:var(--muted);margin:0 0 4px;
   }
   .notice p{font-size:14px;margin:0 0 12px;white-space:pre-wrap}
   .notice button{
-    width:auto;padding:8px 16px;font-size:13.5px;
+    width:auto;padding:8px 16px;font-size:14px;
     background:var(--ink);color:#fff;
   }
   .center{text-align:center}
-  .spacer{height:14px}
-  .who{font-size:13.5px;color:var(--muted);margin:0 0 14px;font-family:var(--mono)}
+  .spacer{height:16px}
+  .who{font-size:14px;color:var(--muted);margin:0 0 16px;font-family:var(--mono)}
+  /* Hover: one quiet surface step, pointer devices only. One easing curve. */
+  button,a{transition:background-color .15s cubic-bezier(.22,1,.36,1),border-color .15s cubic-bezier(.22,1,.36,1),color .15s cubic-bezier(.22,1,.36,1)}
+  @media (hover:hover){
+    .btn-primary:not(:disabled):hover,.btn-submit:not(:disabled):hover,.btn-inline:not(:disabled):hover,.notice button:hover{background:var(--ink-soft)}
+    .btn-secondary:not(:disabled):hover,.btn-toggle:not(.selected):not(:disabled):hover,.tab-btn:not(.active):hover,.weekday-btn:not(.selected):hover{background:var(--paper)}
+    .btn-ok:not(:disabled):hover{background:var(--ok-bg)}
+    .btn-danger:not(:disabled):hover{background:var(--err-bg)}
+    .btn-text:hover{color:var(--ink-soft)}
+    a.tool-card:hover{border-color:var(--muted)}
+  }
 </style>
 </head>
 <body>
@@ -173,11 +185,11 @@
 
   <!-- Device registration -->
   <section id="scr-register" class="card hide">
-    <h2>Register This Device</h2>
+    <h2>Register this device</h2>
     <p class="note">This is a one-time setup. After this, just tap to check in or out.</p>
     <div id="reg-msg"></div>
     <div class="field">
-      <label for="f-code">Player Code</label>
+      <label for="f-code">Player code</label>
       <input id="f-code" type="text" inputmode="latin" autocapitalize="characters"
              autocomplete="off" placeholder="E001">
     </div>
@@ -192,7 +204,7 @@
   <!-- Punch -->
   <section id="scr-punch" class="hide">
     <div class="notice hide" id="notice-box">
-      <p class="eyebrow">What's New</p>
+      <p class="eyebrow">What's new</p>
       <p id="notice-text"></p>
       <button type="button" id="btn-notice-dismiss">Got it</button>
     </div>
@@ -200,13 +212,13 @@
     <div class="geo pending" id="geo"><span class="dot"></span><span id="geo-text">Getting your location…</span></div>
     <div id="punch-msg"></div>
 
-    <p class="section-label">Practice Location</p>
+    <p class="section-label">Practice location</p>
     <div class="row loc-row" id="practice-row"></div>
 
-    <p class="section-label">Check In / Out</p>
-    <div class="row" style="margin-bottom:14px">
-      <button class="btn-toggle btn-punch" id="btn-in">Check In<span class="sub" id="sub-in"></span></button>
-      <button class="btn-toggle btn-punch" id="btn-out">Leave Early<span class="sub" id="sub-out"></span></button>
+    <p class="section-label">Check in or out</p>
+    <div class="row" style="margin-bottom:16px">
+      <button class="btn-toggle btn-punch" id="btn-in">Check in<span class="sub" id="sub-in"></span></button>
+      <button class="btn-toggle btn-punch" id="btn-out">Leave early<span class="sub" id="sub-out"></span></button>
     </div>
 
     <button class="btn-submit" id="btn-submit" disabled>Submit</button>
@@ -231,9 +243,9 @@
 
   <!-- Error -->
   <section id="scr-error" class="card hide">
-    <h2 id="e-title">Couldn't Open</h2>
+    <h2 id="e-title">Couldn't open</h2>
     <p class="note" id="e-body"></p>
-    <button class="btn-primary" id="btn-retry">Try Again</button>
+    <button class="btn-primary" id="btn-retry">Try again</button>
   </section>
 
 </div>
@@ -255,7 +267,7 @@ const NOTICE_SEEN_KEY = 'punch.noticeSeenAt';
 
 /* ── Helpers ─────────────────────────── */
 const $ = id => document.getElementById(id);
-const TYPE_LABEL = { IN:'Check In', OUT:'Leave Early' };
+const TYPE_LABEL = { IN:'Check in', OUT:'Leave early' };
 
 function show(name){
   ['boot','register','punch','done','error'].forEach(s =>
@@ -356,7 +368,7 @@ async function boot(){
 
   state.token = load(TOKEN_KEY);
   if (!state.token){
-    $('locName').textContent = 'Device Registration';
+    $('locName').textContent = 'Device registration';
     return show('register');
   }
   await openPunch();
@@ -446,16 +458,16 @@ async function openPunch(){
   if (!r.ok){
     if (r.error === 'AUTH'){
       store(TOKEN_KEY, null);
-      $('locName').textContent = 'Device Registration';
+      $('locName').textContent = 'Device registration';
       setMsg($('reg-msg'), 'This device’s registration has been revoked. Please register again.', 'warn');
       return show('register');
     }
     if (r.error === 'BAD_MODE'){
-      $('locName').textContent = 'Invalid Link';
-      return fail('This Link Is Invalid',
+      $('locName').textContent = 'Invalid link';
+      return fail('This link is invalid',
         'Please open the correct link provided by your administrator (Fixed or Portable).');
     }
-    return fail('Can’t Check In/Out', r.message || 'Please try again in a moment.');
+    return fail('Can’t check in or out', r.message || 'Please try again in a moment.');
   }
 
   $('locName').textContent = r.loc_mode_label || state.loc;
@@ -553,7 +565,7 @@ function done(r, job){
   const locLabel = (state.practiceLocations.find(l => l.id === job.practice_loc_id) || {}).label;
 
   const rows = [['Location', r.loc_name || $('locName').textContent]];
-  if (r.practice_loc_label || locLabel) rows.push(['Practice Location', r.practice_loc_label || locLabel]);
+  if (r.practice_loc_label || locLabel) rows.push(['Practice location', r.practice_loc_label || locLabel]);
   if (job.geo.status === 'OK'){
     rows.push(['GPS', `±${job.geo.accuracy}m`]);
     if (r.distance !== undefined && r.distance !== '') rows.push(['Distance from location', `${r.distance}m`]);
@@ -563,9 +575,9 @@ function done(r, job){
   }
   if (r.day_worked_hours !== undefined && r.day_worked_hours !== ''){
     const min = (r.day_worked_minutes !== undefined && r.day_worked_minutes !== '') ? ` (${r.day_worked_minutes} min)` : '';
-    rows.push(["Today's Hours", `${r.day_worked_hours}h${min}`]);
+    rows.push(["Today's hours", `${r.day_worked_hours}h${min}`]);
   }
-  if (r.scheduled_hours !== undefined && r.scheduled_hours !== '') rows.push(['Scheduled Hours', `${r.scheduled_hours}h`]);
+  if (r.scheduled_hours !== undefined && r.scheduled_hours !== '') rows.push(['Scheduled hours', `${r.scheduled_hours}h`]);
   $('d-meta').innerHTML = rows.map(([k,v]) =>
     `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
 

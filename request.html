@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16202B">
-<title>Report a Missed Punch</title>
+<title>Report a missed punch</title>
 <style>
   :root{
     --ink:#16202B;
     --ink-soft:#3A4753;
-    --muted:#6B7780;
+    --muted:#5F6A73;
     --line:#D8DEDC;
     --paper:#EFF2F1;
     --card:#FFFFFF;
+    --paper-2:#E9EDEC;
+    --on-ink-muted:#8FA2B0;
     --ok:#0F6E4F;
     --ok-bg:#E4F1EB;
     --warn:#9A4C15;
@@ -33,62 +35,72 @@
   }
   .wrap{max-width:420px;margin:0 auto;padding:0 16px 40px}
 
-  .band{background:var(--ink);color:#fff;margin:0 -16px 20px;padding:18px 20px 16px}
+  .band{background:var(--ink);color:#fff;margin:0 -16px 20px;padding:16px 20px}
   .band .eyebrow{
-    font-family:var(--mono);font-size:12px;letter-spacing:.14em;
-    text-transform:uppercase;color:#8FA2B0;margin:0 0 4px;
+    font-family:var(--mono);font-size:12px;
+    color:var(--on-ink-muted);margin:0 0 4px;
   }
-  .band .title{font-size:21px;font-weight:600;margin:0}
+  .band .title{font-size:20px;font-weight:500;margin:0;line-height:1.3}
 
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
-  h2{font-size:16px;font-weight:600;margin:0 0 6px}
-  .note{font-size:13.5px;color:var(--muted);margin:0 0 16px;line-height:1.55}
-  .who{font-size:13.5px;color:var(--muted);margin:0 0 16px;font-family:var(--mono)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+  h2{font-size:16px;font-weight:500;margin:0 0 4px}
+  .note{font-size:14px;color:var(--muted);margin:0 0 16px;line-height:1.5}
+  .who{font-size:14px;color:var(--muted);margin:0 0 16px;font-family:var(--mono)}
 
-  label{display:block;font-size:13px;font-weight:600;color:var(--ink-soft);margin:0 0 6px}
-  .field{margin-bottom:14px}
+  label{display:block;font-size:13px;font-weight:500;color:var(--ink-soft);margin:0 0 8px}
+  .field{margin-bottom:16px}
   input,select,textarea{
     width:100%;padding:12px;font-size:16px;font-family:inherit;
     border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);
   }
   textarea{min-height:80px;resize:vertical;line-height:1.5}
   input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
-  .row{display:flex;gap:10px}
+  .row{display:flex;gap:12px}
   .row .field{flex:1 1 0}
 
-  .check-row{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+  .check-row{display:flex;align-items:center;gap:8px;margin-bottom:16px}
   .check-row input[type=checkbox]{width:auto;accent-color:var(--ink)}
-  .check-row label{margin:0;font-size:14.5px;font-weight:500;color:var(--ink)}
+  .check-row label{margin:0;font-size:14px;font-weight:400;color:var(--ink)}
 
   button{
-    font-family:inherit;font-size:16px;font-weight:600;
+    font-family:inherit;font-size:16px;font-weight:500;
     border-radius:10px;border:1px solid transparent;
-    cursor:pointer;width:100%;padding:14px;
+    cursor:pointer;width:100%;padding:12px;
   }
   button:disabled{opacity:.45;cursor:not-allowed}
   .btn-primary{background:var(--ink);color:#fff}
 
-  .msg{padding:12px 14px;border-radius:8px;font-size:14px;margin-bottom:14px;line-height:1.55}
+  .msg{padding:12px 16px;border-radius:8px;font-size:14px;margin-bottom:16px;line-height:1.5}
   .msg.err{background:var(--err-bg);color:var(--err)}
   .msg.warn{background:var(--warn-bg);color:var(--warn)}
   .msg.ok{background:var(--ok-bg);color:var(--ok)}
   .hide{display:none}
   .center{text-align:center}
 
-  .early-leave-field{border-top:1px dashed var(--line);padding-top:14px;margin-top:2px}
+  .early-leave-field{border-top:1px dashed var(--line);padding-top:16px}
+  /* Hover: one quiet surface step, pointer devices only. One easing curve. */
+  button,a{transition:background-color .15s cubic-bezier(.22,1,.36,1),border-color .15s cubic-bezier(.22,1,.36,1),color .15s cubic-bezier(.22,1,.36,1)}
+  @media (hover:hover){
+    .btn-primary:not(:disabled):hover,.btn-submit:not(:disabled):hover,.btn-inline:not(:disabled):hover,.notice button:hover{background:var(--ink-soft)}
+    .btn-secondary:not(:disabled):hover,.btn-toggle:not(.selected):not(:disabled):hover,.tab-btn:not(.active):hover,.weekday-btn:not(.selected):hover{background:var(--paper)}
+    .btn-ok:not(:disabled):hover{background:var(--ok-bg)}
+    .btn-danger:not(:disabled):hover{background:var(--err-bg)}
+    .btn-text:hover{color:var(--ink-soft)}
+    a.tool-card:hover{border-color:var(--muted)}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
 
   <div class="band">
-    <p class="eyebrow">Missed Punch</p>
-    <p class="title">Report a Missed Punch</p>
+    <p class="eyebrow">Missed punch</p>
+    <p class="title">Report a missed punch</p>
   </div>
 
   <!-- No token on this device -->
   <section id="scr-no-token" class="card hide center">
-    <h2>Please Register First</h2>
+    <h2>Please register first</h2>
     <p class="note" style="margin:0">
       This device hasn’t been registered for check-in yet. Please open the check-in page
       (via your usual tag or QR code) once first, then come back here.
@@ -105,8 +117,8 @@
     <p class="who" id="who">&nbsp;</p>
     <h2>What happened</h2>
     <p class="note">
-      Use this if you took part in a practice but forgot to Check In (or forgot to press
-      Leave Early when you left before the scheduled end).
+      Use this if you took part in a practice but forgot to check in (or forgot to tap
+      Leave early when you left before the scheduled end).
     </p>
     <div id="form-msg"></div>
 
@@ -129,7 +141,7 @@
 
     <div class="check-row">
       <input id="f-early-leave" type="checkbox">
-      <label for="f-early-leave">I also left before the scheduled end time (and forgot to press Leave Early)</label>
+      <label for="f-early-leave">I also left before the scheduled end time (and forgot to tap Leave early)</label>
     </div>
 
     <div class="field early-leave-field hide" id="departure-field">
@@ -142,7 +154,7 @@
       <textarea id="f-reason" placeholder="e.g. I checked in on paper but my phone was dead."></textarea>
     </div>
 
-    <button class="btn-primary" id="btn-submit">Submit Request</button>
+    <button class="btn-primary" id="btn-submit">Submit request</button>
   </section>
 
   <!-- Done -->
@@ -282,7 +294,7 @@ async function submit(){
   } catch(e){
     setMsg($('form-msg'), 'Couldn’t connect. Please try again.', 'err');
   } finally {
-    btn.disabled = false; btn.textContent = 'Submit Request';
+    btn.disabled = false; btn.textContent = 'Submit request';
   }
 }
 

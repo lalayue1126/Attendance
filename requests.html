@@ -4,15 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#16202B">
-<title>Missed-Punch Requests</title>
+<title>Missed-punch requests</title>
 <style>
   :root{
     --ink:#16202B;
     --ink-soft:#3A4753;
-    --muted:#6B7780;
+    --muted:#5F6A73;
     --line:#D8DEDC;
     --paper:#EFF2F1;
     --card:#FFFFFF;
+    --paper-2:#E9EDEC;
+    --on-ink-muted:#8FA2B0;
     --ok:#0F6E4F;
     --ok-bg:#E4F1EB;
     --warn:#9A4C15;
@@ -33,22 +35,22 @@
   }
   .wrap{max-width:480px;margin:0 auto;padding:24px 16px 40px}
 
-  .back-link{display:inline-block;font-size:13.5px;color:var(--muted);text-decoration:none;margin-bottom:12px}
-  .back-link:active{color:var(--ink-soft)}
+  .back-link{display:inline-block;font-size:14px;color:var(--muted);text-decoration:none;margin-bottom:12px}
+  .back-link:hover,.back-link:active{color:var(--ink-soft)}
 
-  .band{background:var(--ink);color:#fff;margin:0 -16px 20px;padding:18px 20px 16px}
+  .band{background:var(--ink);color:#fff;margin:0 -16px 20px;padding:16px 20px}
   .band .eyebrow{
-    font-family:var(--mono);font-size:12px;letter-spacing:.14em;
-    text-transform:uppercase;color:#8FA2B0;margin:0 0 4px;
+    font-family:var(--mono);font-size:12px;
+    color:var(--on-ink-muted);margin:0 0 4px;
   }
-  .band .title{font-size:21px;font-weight:600;margin:0}
+  .band .title{font-size:20px;font-weight:500;margin:0;line-height:1.3}
 
-  .card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px;margin-bottom:16px}
-  h2{font-size:15px;font-weight:600;margin:0 0 12px;color:var(--ink-soft)}
-  .note{font-size:13.5px;color:var(--muted);margin:0 0 14px;line-height:1.55}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
+  h2{font-size:16px;font-weight:500;margin:0 0 12px;color:var(--ink-soft)}
+  .note{font-size:14px;color:var(--muted);margin:0 0 16px;line-height:1.5}
 
-  label{display:block;font-size:13px;font-weight:600;color:var(--ink-soft);margin:0 0 6px}
-  .field{margin-bottom:14px}
+  label{display:block;font-size:13px;font-weight:500;color:var(--ink-soft);margin:0 0 8px}
+  .field{margin-bottom:16px}
   input,select{
     width:100%;padding:12px;font-size:16px;font-family:inherit;
     border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);
@@ -57,51 +59,61 @@
 
   .tabs{display:flex;gap:8px;margin-bottom:16px}
   .tab-btn{
-    flex:1 1 0;padding:10px;font-size:13.5px;font-weight:600;
+    flex:1 1 0;padding:12px;font-size:14px;font-weight:500;
     background:#fff;border:1px solid var(--line);border-radius:8px;color:var(--ink-soft);cursor:pointer;
   }
   .tab-btn.active{background:var(--ink);color:#fff;border-color:var(--ink)}
 
   button{
-    font-family:inherit;font-size:16px;font-weight:600;
+    font-family:inherit;font-size:16px;font-weight:500;
     border-radius:10px;border:1px solid transparent;
-    cursor:pointer;width:100%;padding:14px;
+    cursor:pointer;width:100%;padding:12px;
   }
   button:disabled{opacity:.45;cursor:not-allowed}
   .btn-primary{background:var(--ink);color:#fff}
   .btn-secondary{background:#fff;border-color:var(--line);color:var(--ink-soft)}
   .btn-ok{background:#fff;border-color:var(--ok);color:var(--ok)}
   .btn-danger{background:#fff;border-color:var(--err);color:var(--err)}
-  .btn-sm{width:auto;padding:8px 14px;font-size:13.5px}
+  .btn-sm{width:auto;padding:8px 16px;font-size:14px}
 
-  .msg{padding:12px 14px;border-radius:8px;font-size:14px;margin-bottom:14px;line-height:1.55}
+  .msg{padding:12px 16px;border-radius:8px;font-size:14px;margin-bottom:16px;line-height:1.5}
   .msg.err{background:var(--err-bg);color:var(--err)}
   .msg.warn{background:var(--warn-bg);color:var(--warn)}
   .msg.ok{background:var(--ok-bg);color:var(--ok)}
   .hide{display:none}
   .spacer{height:12px}
 
-  .req-list{display:flex;flex-direction:column;gap:10px}
-  .req-card{border:1px solid var(--line);border-radius:8px;padding:12px 14px}
+  .req-list{display:flex;flex-direction:column;gap:8px}
+  .req-card{border:1px solid var(--line);border-radius:8px;padding:12px 16px}
   .req-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
-  .req-name{font-weight:600;font-size:14.5px}
+  .req-name{font-weight:500;font-size:14px}
   .req-date{font-family:var(--mono);font-size:13px;color:var(--muted)}
-  .req-detail{font-size:13.5px;color:var(--ink-soft);margin-bottom:4px}
-  .req-reason{font-size:13.5px;color:var(--muted);margin-bottom:8px;line-height:1.5}
+  .req-detail{font-size:14px;color:var(--ink-soft);margin-bottom:4px}
+  .req-reason{font-size:14px;color:var(--muted);margin-bottom:8px;line-height:1.5}
   .req-status{
-    display:inline-block;font-size:11.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;
-    padding:2px 8px;border-radius:999px;margin-bottom:8px;
+    display:inline-block;font-size:12px;font-weight:500;
+    padding:2px 8px;border-radius:4px;margin-bottom:8px;
   }
   .req-status.PENDING{background:var(--warn-bg);color:var(--warn)}
   .req-status.APPROVED{background:var(--ok-bg);color:var(--ok)}
   .req-status.REJECTED{background:var(--err-bg);color:var(--err)}
-  .req-review{font-size:12.5px;color:var(--muted);margin-top:6px}
+  .req-review{font-size:13px;color:var(--muted);margin-top:8px}
   .req-actions{display:flex;gap:8px}
 
-  .subform{border-top:1px dashed var(--line);margin-top:10px;padding-top:10px}
-  .subform .field{margin-bottom:10px}
+  .subform{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
+  .subform .field{margin-bottom:12px}
   .subform-actions{display:flex;gap:8px}
   .subform-actions button{flex:1 1 0}
+  /* Hover: one quiet surface step, pointer devices only. One easing curve. */
+  button,a{transition:background-color .15s cubic-bezier(.22,1,.36,1),border-color .15s cubic-bezier(.22,1,.36,1),color .15s cubic-bezier(.22,1,.36,1)}
+  @media (hover:hover){
+    .btn-primary:not(:disabled):hover,.btn-submit:not(:disabled):hover,.btn-inline:not(:disabled):hover,.notice button:hover{background:var(--ink-soft)}
+    .btn-secondary:not(:disabled):hover,.btn-toggle:not(.selected):not(:disabled):hover,.tab-btn:not(.active):hover,.weekday-btn:not(.selected):hover{background:var(--paper)}
+    .btn-ok:not(:disabled):hover{background:var(--ok-bg)}
+    .btn-danger:not(:disabled):hover{background:var(--err-bg)}
+    .btn-text:hover{color:var(--ink-soft)}
+    a.tool-card:hover{border-color:var(--muted)}
+  }
 </style>
 </head>
 <body>
@@ -111,13 +123,13 @@
 
   <div class="band">
     <p class="eyebrow">Admin only</p>
-    <p class="title">Missed-Punch Requests</p>
+    <p class="title">Missed-punch requests</p>
   </div>
 
   <!-- Step 1: unlock -->
   <section id="scr-lock" class="card">
     <h2>Password</h2>
-    <p class="note">Same password as the other admin tools.</p>
+    <p class="note">Same password as the other admin tools</p>
     <div id="lock-msg"></div>
     <div class="field">
       <input id="f-password" type="password" autocomplete="off" placeholder="Admin password">
@@ -130,7 +142,7 @@
 
     <div class="card">
       <h2>Your name</h2>
-      <p class="note">Recorded on every approval/rejection you make.</p>
+      <p class="note">Recorded on every approval or rejection you make</p>
       <div class="field">
         <input id="f-reviewed-by" type="text" placeholder="e.g. Coach Yusuke">
       </div>
@@ -286,6 +298,8 @@ function fmtTime(iso){
   return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
 
+const STATUS_LABEL = { PENDING:'Pending', APPROVED:'Approved', REJECTED:'Rejected' };
+
 function renderCard(req){
   const card = document.createElement('div');
   card.className = 'req-card';
@@ -295,7 +309,7 @@ function renderCard(req){
       <span class="req-name">${esc(req.employee_name)} (${esc(req.employee_code)})</span>
       <span class="req-date">${esc(req.business_date)}</span>
     </div>
-    <span class="req-status ${esc(req.status)}">${esc(req.status)}</span>
+    <span class="req-status ${esc(req.status)}">${esc(STATUS_LABEL[req.status] || req.status)}</span>
     <div class="req-detail">Arrived ${esc(req.arrival_time)} @ ${esc(req.practice_loc_name || req.practice_loc_id)}</div>
   `;
   if (req.has_early_leave){
@@ -339,12 +353,12 @@ function renderCard(req){
 
 function buildApproveForm(req, card, sub){
   const wrap = document.createElement('div');
-  let summary = `This will create a Check In at ${esc(req.arrival_time)}`;
-  if (req.has_early_leave) summary += ` and a Leave Early at ${esc(req.departure_time)}`;
+  let summary = `This will create a check-in at ${esc(req.arrival_time)}`;
+  if (req.has_early_leave) summary += ` and a leave-early punch at ${esc(req.departure_time)}`;
   summary += ` @ ${esc(req.practice_loc_name || req.practice_loc_id)} on ${esc(req.business_date)}.`;
 
   wrap.innerHTML = `
-    <p class="note" style="margin:0 0 10px">${summary}</p>
+    <p class="note" style="margin:0 0 12px">${summary}</p>
     <div class="field">
       <label>Note (optional)</label>
       <input class="a-note" type="text" placeholder="e.g. Confirmed with teammate">
@@ -453,7 +467,7 @@ A Check In (and Leave Early, if requested) will be created for each one.`)) retu
     if (r.ok) result = r;
     else errText = ERROR_MESSAGES[r.error] || r.message || 'Something went wrong.';
   } catch(e){
-    errText = 'The connection dropped — some requests may already be approved. Please Refresh to check.';
+    errText = 'The connection dropped — some requests may already be approved. Please refresh to check.';
   }
   await refresh();           // clears list-msg, so show the outcome afterwards
   btn.disabled = false;
