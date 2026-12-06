@@ -3,188 +3,185 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16202B">
+<meta name="theme-color" content="#17624A">
 <title>Time Clock</title>
 <style>
   :root{
-    --ink:#16202B;
-    --ink-soft:#3A4753;
-    --muted:#5F6A73;
-    --line:#D8DEDC;
-    --paper:#EFF2F1;
-    --card:#FFFFFF;
-    --paper-2:#E9EDEC;
-    --on-ink-muted:#8FA2B0;
-    --ok:#0F6E4F;
-    --ok-bg:#E4F1EB;
-    --warn:#9A4C15;
-    --warn-bg:#FBEEE2;
-    --err:#9B2C2C;
-    --err-bg:#FBEAEA;
-    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --cover:#17624A;        /* exercise-book cover: the page ground */
+    --cover-deep:#0F4A37;
+    --cover-ink:#CFE5DA;    /* secondary text on the cover */
+    --cover-tint:#E3F1EB;
+    --sheet:#FFFFFF;
+    --ink:#15191E;
+    --ink-2:#4A545C;
+    --muted:#5C6770;
+    --rule:#CFD6DA;
+    --hair:#E4E8EA;
+    --margin:#D23B2F;       /* the margin rule: marks time, nothing else */
+    --ok:#0F6E4F;  --ok-bg:#E4F1EB;
+    --warn:#8A4B0F; --warn-bg:#FBF0E1;
+    --err:#A3262A; --err-bg:#FCEBEA;
+    --ease:cubic-bezier(.22,1,.36,1);
   }
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
+  html{background:var(--cover);scrollbar-color:var(--rule) transparent}
   body{
-    background:var(--paper);
-    color:var(--ink);
+    background:var(--cover);color:var(--ink);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    font-size:16px;line-height:1.6;
+    font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums;
     min-height:100vh;
     padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    caret-color:var(--cover);accent-color:var(--cover);
   }
-  .wrap{max-width:420px;margin:0 auto;padding:0 16px 40px}
+  ::selection{background:var(--cover-tint);color:var(--cover-deep)}
+  .wrap{max-width:480px;margin:0 auto;padding:16px 16px 40px}
 
-  /* ── Location band ── */
-  .band{
-    background:var(--ink);color:#fff;
-    margin:0 -16px 20px;padding:16px 20px;
-  }
-  .band .eyebrow{
-    font-family:var(--mono);font-size:12px;
-    color:var(--on-ink-muted);margin:0 0 4px;
-  }
-  .band .place{font-size:20px;font-weight:500;margin:0;line-height:1.3}
+  /* ── Cover: the page's title sits on the cover itself ── */
+  .cover{display:flex;align-items:baseline;justify-content:space-between;gap:16px;color:#fff;padding:4px 4px 16px}
+  .cover h1{font-size:18px;font-weight:600;line-height:1.3;margin:0}
+  .cover .date{font-size:14px;color:var(--cover-ink)}
+  .cover-admin{display:block;padding:0 4px 20px}
+  .cover .title{font-size:24px;font-weight:600;line-height:1.25;margin:0}
+  .back{display:inline-flex;align-items:center;gap:4px;min-height:40px;color:var(--cover-ink);text-decoration:none;font-size:14px;font-weight:500}
+  .cover a:focus-visible,.foot a:focus-visible{outline-color:#fff}
 
-  /* ── General ── */
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px}
-  h2{font-size:18px;font-weight:500;margin:0 0 4px}
+  /* ── One sheet per page; sections are parts of it, never boxes in it ── */
+  .sheet{background:var(--sheet);border-radius:8px;padding:24px 20px}
+  .part:not(.hide) ~ .part:not(.hide){border-top:1px solid var(--hair);margin-top:28px;padding-top:28px}
+  #scr-main > #btn-relock{margin-top:28px}
+  h2{font-size:18px;font-weight:600;line-height:1.35;margin:0 0 8px;color:var(--ink)}
   .note{font-size:14px;color:var(--muted);margin:0 0 16px;line-height:1.5}
-  .row{display:flex;gap:8px;flex-wrap:wrap}
-  label{display:block;font-size:13px;font-weight:500;color:var(--ink-soft);margin:0 0 8px}
-  input{
-    width:100%;padding:12px;font-size:18px;font-family:var(--mono);
-    border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);
-  }
-  input:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
+  label{display:block;font-size:14px;font-weight:500;color:var(--ink-2);margin:0 0 8px}
   .field{margin-bottom:16px}
+  input,select,textarea{
+    width:100%;min-height:48px;padding:12px;font:inherit;font-size:16px;
+    border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink);
+  }
+  textarea{resize:vertical;line-height:1.5}
+  input::placeholder,textarea::placeholder{color:var(--muted)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--cover);outline-offset:1px;border-color:var(--cover)}
+  a{color:var(--cover-deep);text-underline-offset:3px}
 
   button{
-    font-family:inherit;font-size:18px;font-weight:500;
-    border-radius:10px;border:1px solid transparent;
-    cursor:pointer;width:100%;
+    font:inherit;font-size:16px;font-weight:600;
+    border-radius:8px;border:1.5px solid transparent;
+    cursor:pointer;width:100%;min-height:48px;padding:12px 16px;
+    transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease),transform .12s var(--ease);
   }
-  button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+  button:active:not(:disabled){transform:scale(.98)}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--cover);outline-offset:2px}
   button:disabled{opacity:.45;cursor:not-allowed}
-
-  .section-label{font-size:13px;font-weight:500;color:var(--ink-soft);margin:0 0 8px}
-
-  /* ── Selectable buttons (tapping only selects; it does not submit) ── */
-  .btn-toggle{
-    min-height:64px;padding:12px;background:#fff;color:var(--ink-soft);
-    border:1px solid var(--line);
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;
+  .btn-primary{background:var(--ink);color:#fff}
+  .btn-secondary{background:#fff;border-color:var(--rule);color:var(--ink)}
+  .btn-ok{background:#fff;border-color:var(--ok);color:var(--ok)}
+  .btn-danger{background:#fff;border-color:var(--ink-2);color:var(--ink)}
+  .btn-sm{width:auto;min-height:40px;padding:8px 16px;font-size:14px}
+  @media (hover:hover){
+    .btn-primary:not(:disabled):hover,.btn-inline:not(:disabled):hover{background:#2B323A}
+    .btn-secondary:not(:disabled):hover{background:var(--cover-tint);border-color:#B9D9CA}
+    .btn-ok:not(:disabled):hover{background:var(--ok-bg)}
+    .btn-danger:not(:disabled):hover{background:var(--hair)}
+    .back:hover{color:#fff}
   }
-  .btn-toggle .sub{font-size:12px;font-weight:400;color:var(--muted);font-family:var(--mono)}
-  .btn-toggle.selected{background:var(--ink);color:#fff;border-color:var(--ink)}
-  .btn-toggle.selected .sub{color:var(--on-ink-muted)}
-
-  .btn-punch{flex:1 1 0;min-height:76px}
-
-  .loc-row{margin-bottom:20px}
-  .btn-loc{flex:1 1 auto;min-width:0;min-height:48px;padding:8px 12px;font-size:14px;font-weight:500}
-
-  .btn-submit{min-height:56px;background:var(--ink);color:#fff;margin-top:4px}
-  .btn-submit:disabled{opacity:.35}
-
-  .btn-sm{min-height:48px;padding:12px;background:#fff;border-color:var(--line);color:var(--ink-soft);font-size:14px;font-weight:500}
-  .btn-primary{min-height:56px;background:var(--ink);color:#fff}
-  .btn-text{min-height:44px;background:none;border:none;color:var(--muted);font-size:14px;font-weight:500;text-decoration:underline}
-  a.btn-text{display:block;text-align:center;padding:12px 0}
-
-  /* ── Location status ── */
-  .geo{
-    display:flex;align-items:flex-start;gap:8px;
-    padding:12px 16px;border-radius:8px;margin-bottom:16px;
-    font-size:14px;line-height:1.5;
-  }
-  .geo .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;margin-top:6px}
-  .geo.pending{background:var(--paper-2);color:var(--ink-soft)}
-  .geo.pending .dot{background:var(--muted);animation:pulse 1.1s ease-in-out infinite}
-  .geo.ok{background:var(--ok-bg);color:var(--ok)}
-  .geo.ok .dot{background:var(--ok)}
-  .geo.warn{background:var(--warn-bg);color:var(--warn)}
-  .geo.warn .dot{background:var(--warn)}
-  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
-
-  /* ── Done screen: time-card stub ── */
-  .stub{
-    position:relative;background:var(--card);
-    border:1px solid var(--line);border-left:none;border-radius:0 10px 10px 0;
-    padding:24px 20px 20px 24px;margin-left:11px;
-  }
-  .stub::before{
-    content:"";position:absolute;left:-11px;top:0;bottom:0;width:11px;
-    border:1px solid var(--line);border-right:none;border-radius:10px 0 0 10px;
-    background:
-      radial-gradient(circle at 0 50%, transparent 0 5px, var(--line) 5px 6px, var(--card) 6px) no-repeat,
-      var(--card);
-    background-size:100% 30px;background-repeat:repeat-y;
-  }
-  .stamp{
-    display:inline-block;padding:4px 12px;border:2px solid currentColor;border-radius:4px;
-    font-size:14px;font-weight:600;margin-bottom:16px;
-  }
-  .stamp.in{color:var(--ok)}
-  .stamp.out{color:var(--ink)}
-  .clock{font-family:var(--mono);font-size:44px;font-weight:600;letter-spacing:-.02em;line-height:1;margin:0}
-  .date{font-family:var(--mono);font-size:14px;color:var(--muted);margin:8px 0 20px}
-  .meta{border-top:1px solid var(--line);padding-top:12px;font-size:14px}
-  .meta div{display:flex;justify-content:space-between;gap:16px;padding:4px 0}
-  .meta dt{color:var(--muted)}
-  .meta dd{margin:0;text-align:right;font-family:var(--mono);color:var(--ink-soft)}
 
   .msg{padding:12px 16px;border-radius:8px;font-size:14px;margin-bottom:16px;line-height:1.5}
   .msg.err{background:var(--err-bg);color:var(--err)}
   .msg.warn{background:var(--warn-bg);color:var(--warn)}
   .msg.ok{background:var(--ok-bg);color:var(--ok)}
   .hide{display:none}
-
-  /* ── Update notice: dismissible, shown once per new message ── */
-  .notice{
-    background:#fff;border:1px solid var(--ink);border-radius:10px;
-    padding:16px;margin-bottom:16px;
-  }
-  .notice .eyebrow{
-    font-family:var(--mono);font-size:12px;
-    color:var(--muted);margin:0 0 4px;
-  }
-  .notice p{font-size:14px;margin:0 0 12px;white-space:pre-wrap}
-  .notice button{
-    width:auto;padding:8px 16px;font-size:14px;
-    background:var(--ink);color:#fff;
-  }
   .center{text-align:center}
-  .spacer{height:16px}
-  .who{font-size:14px;color:var(--muted);margin:0 0 16px;font-family:var(--mono)}
-  /* Hover: one quiet surface step, pointer devices only. One easing curve. */
-  button,a{transition:background-color .15s cubic-bezier(.22,1,.36,1),border-color .15s cubic-bezier(.22,1,.36,1),color .15s cubic-bezier(.22,1,.36,1)}
+  .spacer{height:12px}
+  .row{display:flex;gap:12px}
+  .row .field{flex:1 1 0}
+
+  /* ── Name label: ruled rows, label left, value right ── */
+  .rows{margin:0 0 24px;padding:0}
+  .rows div:first-child{padding-top:0}
+  .rows div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+  .rows dt{font-size:14px;color:var(--muted)}
+  .rows dd{margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  .section-label{font-size:14px;font-weight:500;color:var(--ink-2);margin:0 0 8px}
+  .btn-toggle{background:#fff;color:var(--ink);border-color:var(--rule)}
+  .loc-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;margin-bottom:20px}
+  .btn-loc{min-width:0;min-height:48px;padding:8px 12px;font-size:15px;font-weight:500}
+  .btn-loc.selected{border-color:var(--cover);background:var(--cover-tint);color:var(--cover-deep)}
+  .punch-row{display:flex;gap:8px;margin-bottom:16px}
+  .btn-punch{flex:1 1 0;min-height:96px;font-size:20px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+  .btn-punch.selected{background:var(--cover);border-color:var(--cover);color:#fff}
+  .btn-toggle .sub{font-size:13px;font-weight:400;color:var(--muted)}
+  .btn-toggle .sub:empty{display:none}
+  .btn-toggle.selected .sub{color:var(--cover-ink)}
+  .btn-submit{min-height:56px;background:var(--ink);color:#fff;font-size:18px}
+  .btn-submit:disabled{opacity:.35}
   @media (hover:hover){
-    .btn-primary:not(:disabled):hover,.btn-submit:not(:disabled):hover,.btn-inline:not(:disabled):hover,.notice button:hover{background:var(--ink-soft)}
-    .btn-secondary:not(:disabled):hover,.btn-toggle:not(.selected):not(:disabled):hover,.tab-btn:not(.active):hover,.weekday-btn:not(.selected):hover{background:var(--paper)}
-    .btn-ok:not(:disabled):hover{background:var(--ok-bg)}
-    .btn-danger:not(:disabled):hover{background:var(--err-bg)}
-    .btn-text:hover{color:var(--ink-soft)}
-    a.tool-card:hover{border-color:var(--muted)}
+    .btn-toggle:not(.selected):not(:disabled):hover{border-color:var(--cover);background:var(--cover-tint)}
+    .btn-submit:not(:disabled):hover{background:#2B323A}
+    .btn-text:hover{color:var(--ink)}
   }
+
+  /* Location status: one line under the action, never a box */
+  .geo{display:flex;align-items:flex-start;gap:8px;font-size:14px;line-height:1.5;margin:16px 0 20px;min-height:21px}
+  .geo .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;margin-top:6px}
+  .geo.pending{color:var(--ink-2)}
+  .geo.pending .dot{background:var(--muted);animation:pulse 1.1s ease-in-out infinite}
+  .geo.ok{color:var(--ok)}
+  .geo.ok .dot{background:var(--ok)}
+  .geo.warn{color:var(--warn)}
+  .geo.warn .dot{background:var(--warn)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+  /* The log: times hang left of the red margin rule */
+  .log{position:relative;padding-left:80px;margin:0}
+  .log::before{content:"";position:absolute;left:68px;top:0;bottom:0;width:2px;background:var(--margin)}
+  .log-line{position:relative;margin:0;padding:10px 0;font-size:15px;color:var(--ink-2);border-bottom:1px solid var(--hair)}
+  .log-line time{position:absolute;left:-80px;width:60px;text-align:right;color:var(--margin);font-weight:600}
+
+  .links{border-top:1px solid var(--hair);margin-top:20px;padding-top:4px}
+  .btn-text{display:block;width:100%;min-height:44px;padding:10px 0;background:none;border:none;color:var(--ink-2);font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:3px;text-align:center}
+
+  /* What's new: shown once per message */
+  .notice{background:var(--cover-tint);margin:-24px -20px 24px;padding:20px;border-radius:8px 8px 0 0;border-bottom:1px solid #B9D9CA}
+  .notice h2{font-size:15px;margin:0 0 4px;color:var(--cover-deep)}
+  .notice p{font-size:15px;margin:0 0 12px;white-space:pre-wrap}
+  .notice button{width:auto;min-height:40px;padding:8px 16px;font-size:14px;background:var(--cover);color:#fff}
+
+  /* Receipt: the new line written into the log */
+  .rec-type{font-size:18px;font-weight:600;margin:0 0 16px;color:var(--cover-deep)}
+  .rec-type.out{color:var(--ink)}
+  .rec{position:relative;display:flex;align-items:center;min-height:56px;padding-left:80px;margin-bottom:24px}
+  .rec::before{content:"";position:absolute;left:68px;top:0;bottom:0;width:2px;background:var(--margin)}
+  .rec-time{position:absolute;left:0;width:60px;margin:0;text-align:right;font-size:24px;font-weight:600;line-height:1;color:var(--margin)}
+  .rec-time time{display:inline-block;animation:write .5s var(--ease) .1s both}
+  .rec-body p{margin:0}
+  .rec-place{font-size:18px;font-weight:600}
+  .rec-body .date{font-size:14px;color:var(--ink-2)}
+  @keyframes write{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
+  .hours{margin:0 0 24px}
+  .hours-bar{height:8px;background:var(--hair);border-radius:4px;overflow:hidden}
+  .hours-bar i{display:block;height:100%;width:0;background:var(--cover);border-radius:4px;transition:width .6s var(--ease)}
+  .hours-text{margin:8px 0 0;font-size:14px;color:var(--ink-2)}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <!-- Location band -->
-  <div class="band" id="band">
-    <p class="eyebrow" id="locId">Loading</p>
-    <p class="place" id="locName">&nbsp;</p>
-  </div>
+  <header class="cover">
+    <h1>Training log</h1>
+    <span class="date" id="today"></span>
+  </header>
+
+  <main class="sheet">
 
   <!-- Booting -->
-  <section id="scr-boot" class="card center">
+  <section id="scr-boot" class="center">
     <p class="note" style="margin:0">Preparing…</p>
   </section>
 
   <!-- Device registration -->
-  <section id="scr-register" class="card hide">
+  <section id="scr-register" class="hide">
     <h2>Register this device</h2>
     <p class="note">This is a one-time setup. After this, just tap to check in or out.</p>
     <div id="reg-msg"></div>
@@ -204,49 +201,68 @@
   <!-- Punch -->
   <section id="scr-punch" class="hide">
     <div class="notice hide" id="notice-box">
-      <p class="eyebrow">What's new</p>
+      <h2>What's new</h2>
       <p id="notice-text"></p>
       <button type="button" id="btn-notice-dismiss">Got it</button>
     </div>
-    <p class="who" id="who">&nbsp;</p>
-    <div class="geo pending" id="geo"><span class="dot"></span><span id="geo-text">Getting your location…</span></div>
+
+    <dl class="rows">
+      <div><dt>Name</dt><dd id="lbl-name">&nbsp;</dd></div>
+      <div><dt>Player code</dt><dd id="lbl-code">&nbsp;</dd></div>
+      <div><dt>Venue type</dt><dd id="locName">&nbsp;</dd></div>
+    </dl>
     <div id="punch-msg"></div>
 
-    <p class="section-label">Practice location</p>
-    <div class="row loc-row" id="practice-row"></div>
+    <p class="section-label" id="lbl-loc">Practice location</p>
+    <div class="loc-row" id="practice-row" role="group" aria-labelledby="lbl-loc"></div>
 
-    <p class="section-label">Check in or out</p>
-    <div class="row" style="margin-bottom:16px">
+    <p class="section-label" id="lbl-type">Check in or out</p>
+    <div class="punch-row" role="group" aria-labelledby="lbl-type">
       <button class="btn-toggle btn-punch" id="btn-in">Check in<span class="sub" id="sub-in"></span></button>
       <button class="btn-toggle btn-punch" id="btn-out">Leave early<span class="sub" id="sub-out"></span></button>
     </div>
 
-    <button class="btn-submit" id="btn-submit" disabled>Submit</button>
+    <button class="btn-submit" id="btn-submit" disabled>Record check-in</button>
 
-    <div class="spacer"></div>
-    <a class="btn-text" href="request.html">Forgot to punch? Report it here</a>
-    <button class="btn-text" id="btn-reset">Register as a different person</button>
+    <div class="geo pending" id="geo"><span class="dot"></span><span id="geo-text">Getting your location…</span></div>
+
+    <div class="log" aria-label="Today's log">
+      <p class="log-line"><time id="log-time">–</time><span id="log-text">No check-ins today yet</span></p>
+    </div>
+
+    <div class="links">
+      <a class="btn-text" href="request.html">Forgot to punch? Report it here</a>
+      <button class="btn-text" id="btn-reset">Register as a different person</button>
+    </div>
   </section>
 
-  <!-- Done -->
+  <!-- Done: the new line written into the log -->
   <section id="scr-done" class="hide">
-    <div class="stub">
-      <span class="stamp" id="d-stamp">Recorded</span>
-      <p class="clock" id="d-time">--:--</p>
-      <p class="date" id="d-date"></p>
-      <dl class="meta" id="d-meta"></dl>
+    <p class="rec-type" id="d-stamp">Recorded</p>
+    <div class="rec">
+      <p class="rec-time"><time id="d-time">--:--</time></p>
+      <div class="rec-body">
+        <p class="rec-place" id="d-place"></p>
+        <p class="date" id="d-date"></p>
+      </div>
     </div>
-    <div class="spacer"></div>
+    <div class="hours hide" id="d-hours">
+      <div class="hours-bar"><i id="d-hours-fill"></i></div>
+      <p class="hours-text" id="d-hours-text"></p>
+    </div>
+    <dl class="rows" id="d-meta"></dl>
     <div id="done-msg"></div>
-    <button class="btn-text" id="btn-again">Check in/out again</button>
+    <button class="btn-secondary" id="btn-again">Check in or out again</button>
   </section>
 
   <!-- Error -->
-  <section id="scr-error" class="card hide">
+  <section id="scr-error" class="hide">
     <h2 id="e-title">Couldn't open</h2>
     <p class="note" id="e-body"></p>
     <button class="btn-primary" id="btn-retry">Try again</button>
   </section>
+
+  </main>
 
 </div>
 
@@ -268,6 +284,9 @@ const NOTICE_SEEN_KEY = 'punch.noticeSeenAt';
 /* ── Helpers ─────────────────────────── */
 const $ = id => document.getElementById(id);
 const TYPE_LABEL = { IN:'Check in', OUT:'Leave early' };
+const DONE_LABEL = { IN:'Checked in', OUT:'Left early' };
+
+$('today').textContent = new Date().toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
 
 function show(name){
   ['boot','register','punch','done','error'].forEach(s =>
@@ -357,12 +376,10 @@ const state = {
 async function boot(){
   state.loc = new URLSearchParams(location.search).get('l');
   if (!state.loc){
-    $('locId').textContent = '—';
-    $('locName').textContent = 'No location specified';
+      $('locName').textContent = 'No location specified';
     return fail('Please open this via the tag',
       'This page should be opened by tapping the tag or scanning the QR code. It can’t be used from a bookmark.');
   }
-  $('locId').textContent = state.loc;
 
   flushQueue();                      // Send anything saved offline last time
 
@@ -410,6 +427,7 @@ function selectType(type){
   state.selectedType = type;
   $('btn-in').classList.toggle('selected', type === 'IN');
   $('btn-out').classList.toggle('selected', type === 'OUT');
+  $('btn-submit').textContent = type === 'OUT' ? 'Record early leave' : 'Record check-in';
   updateSubmitEnabled();
 }
 function updateSubmitEnabled(){
@@ -441,7 +459,9 @@ async function openPunch(){
     $('locName').textContent = 'Offline';
     setMsg($('punch-msg'),
       'Couldn’t connect. You can still check in/out below — it will be saved on this device and sent automatically once you’re back online.', 'warn');
-    $('who').textContent = 'Offline';
+    $('lbl-name').textContent = '—';
+    $('lbl-code').textContent = '—';
+    paintLog(null);
     // No live location list available offline — fall back to the list from
     // the last successful load, so offline check-in/out still works.
     state.practiceLocations = JSON.parse(load(LOC_CACHE_KEY) || '[]');
@@ -471,8 +491,9 @@ async function openPunch(){
   }
 
   $('locName').textContent = r.loc_mode_label || state.loc;
-  const whoName = r.employee_code ? `${r.name} (${r.employee_code})` : r.name;
-  $('who').textContent = whoName + (r.last ? ` · Last: ${r.last.type_label} at ${r.last.at_label}` : ' · No check-ins today yet');
+  $('lbl-name').textContent = r.name;
+  $('lbl-code').textContent = r.employee_code || '—';
+  paintLog(r.last);
 
   state.practiceLocations = r.practice_locations || [];
   store(LOC_CACHE_KEY, JSON.stringify(state.practiceLocations));
@@ -482,6 +503,12 @@ async function openPunch(){
 
   // Always pre-select Check In (this does not submit; it can still be changed)
   selectType('IN');
+}
+
+/* ── Today's log line: the last punch, its time in the margin ── */
+function paintLog(last){
+  $('log-time').textContent = last ? last.at_label : '–';
+  $('log-text').textContent = last ? `${DONE_LABEL[last.type] || last.type_label} today` : 'No check-ins today yet';
 }
 
 /* ── Update notice: shown once per new message, then dismissed for good
@@ -556,15 +583,15 @@ function done(r, job){
   const week = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][at.getDay()];
 
   $('d-time').textContent = `${p(at.getHours())}:${p(at.getMinutes())}`;
-  $('d-date').textContent = `${at.getFullYear()}.${p(at.getMonth()+1)}.${p(at.getDate())} (${week})`;
+  $('d-date').textContent = at.toLocaleDateString('en-GB', { weekday:'short', day:'numeric', month:'short' });
 
   const stamp = $('d-stamp');
-  stamp.textContent = TYPE_LABEL[job.type] || 'Recorded';
-  stamp.className = 'stamp ' + (job.type === 'IN' ? 'in' : 'out');
+  stamp.textContent = DONE_LABEL[job.type] || 'Recorded';
+  stamp.className = 'rec-type ' + (job.type === 'IN' ? 'in' : 'out');
 
   const locLabel = (state.practiceLocations.find(l => l.id === job.practice_loc_id) || {}).label;
 
-  const rows = [['Location', r.loc_name || $('locName').textContent]];
+  const rows = [['Venue type', r.loc_name || $('locName').textContent]];
   if (r.practice_loc_label || locLabel) rows.push(['Practice location', r.practice_loc_label || locLabel]);
   if (job.geo.status === 'OK'){
     rows.push(['GPS', `±${job.geo.accuracy}m`]);
@@ -573,11 +600,24 @@ function done(r, job){
   } else {
     rows.push(['GPS', 'Not recorded']);
   }
-  if (r.day_worked_hours !== undefined && r.day_worked_hours !== ''){
+  $('d-place').textContent = r.practice_loc_label || locLabel || r.loc_name || '';
+
+  // Hours drawn to exact length against the scheduled session
+  const worked = Number(r.day_worked_minutes) / 60, planned = Number(r.scheduled_hours);
+  const showBar = r.day_worked_minutes !== undefined && r.day_worked_minutes !== '' && planned > 0;
+  $('d-hours').classList.toggle('hide', !showBar);
+  $('d-hours-fill').style.width = '0';
+  if (showBar){
+    $('d-hours-text').textContent = `${r.day_worked_hours} h of ${r.scheduled_hours} h scheduled`;
+    const pct = Math.min(100, worked / planned * 100);
+    requestAnimationFrame(() => requestAnimationFrame(() => { $('d-hours-fill').style.width = pct + '%'; }));
+  }
+
+  if (!showBar && r.day_worked_hours !== undefined && r.day_worked_hours !== ''){
     const min = (r.day_worked_minutes !== undefined && r.day_worked_minutes !== '') ? ` (${r.day_worked_minutes} min)` : '';
     rows.push(["Today's hours", `${r.day_worked_hours}h${min}`]);
   }
-  if (r.scheduled_hours !== undefined && r.scheduled_hours !== '') rows.push(['Scheduled hours', `${r.scheduled_hours}h`]);
+  if (!showBar && r.scheduled_hours !== undefined && r.scheduled_hours !== '') rows.push(['Scheduled hours', `${r.scheduled_hours}h`]);
   $('d-meta').innerHTML = rows.map(([k,v]) =>
     `<div><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join('');
 

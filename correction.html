@@ -3,129 +3,144 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16202B">
+<meta name="theme-color" content="#17624A">
 <title>Fix a punch</title>
 <style>
   :root{
-    --ink:#16202B;
-    --ink-soft:#3A4753;
-    --muted:#5F6A73;
-    --line:#D8DEDC;
-    --paper:#EFF2F1;
-    --card:#FFFFFF;
-    --paper-2:#E9EDEC;
-    --on-ink-muted:#8FA2B0;
-    --ok:#0F6E4F;
-    --ok-bg:#E4F1EB;
-    --warn:#9A4C15;
-    --warn-bg:#FBEEE2;
-    --err:#9B2C2C;
-    --err-bg:#FBEAEA;
-    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --cover:#17624A;        /* exercise-book cover: the page ground */
+    --cover-deep:#0F4A37;
+    --cover-ink:#CFE5DA;    /* secondary text on the cover */
+    --cover-tint:#E3F1EB;
+    --sheet:#FFFFFF;
+    --ink:#15191E;
+    --ink-2:#4A545C;
+    --muted:#5C6770;
+    --rule:#CFD6DA;
+    --hair:#E4E8EA;
+    --margin:#D23B2F;       /* the margin rule: marks time, nothing else */
+    --ok:#0F6E4F;  --ok-bg:#E4F1EB;
+    --warn:#8A4B0F; --warn-bg:#FBF0E1;
+    --err:#A3262A; --err-bg:#FCEBEA;
+    --ease:cubic-bezier(.22,1,.36,1);
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
+  html{background:var(--cover);scrollbar-color:var(--rule) transparent}
   body{
-    background:var(--paper);
-    color:var(--ink);
+    background:var(--cover);color:var(--ink);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    font-size:16px;line-height:1.6;
+    font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums;
     min-height:100vh;
     padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    caret-color:var(--cover);accent-color:var(--cover);
   }
-  .wrap{max-width:480px;margin:0 auto;padding:24px 16px 40px}
+  ::selection{background:var(--cover-tint);color:var(--cover-deep)}
+  .wrap{max-width:480px;margin:0 auto;padding:16px 16px 40px}
 
-  .back-link{display:inline-block;font-size:14px;color:var(--muted);text-decoration:none;margin-bottom:12px}
-  .back-link:hover,.back-link:active{color:var(--ink-soft)}
+  /* ── Cover: the page's title sits on the cover itself ── */
+  .cover{display:flex;align-items:baseline;justify-content:space-between;gap:16px;color:#fff;padding:4px 4px 16px}
+  .cover h1{font-size:18px;font-weight:600;line-height:1.3;margin:0}
+  .cover .date{font-size:14px;color:var(--cover-ink)}
+  .cover-admin{display:block;padding:0 4px 20px}
+  .cover .title{font-size:24px;font-weight:600;line-height:1.25;margin:0}
+  .back{display:inline-flex;align-items:center;gap:4px;min-height:40px;color:var(--cover-ink);text-decoration:none;font-size:14px;font-weight:500}
+  .cover a:focus-visible,.foot a:focus-visible{outline-color:#fff}
 
-  .band{background:var(--ink);color:#fff;margin:0 -16px 20px;padding:16px 20px}
-  .band .eyebrow{
-    font-family:var(--mono);font-size:12px;
-    color:var(--on-ink-muted);margin:0 0 4px;
-  }
-  .band .title{font-size:20px;font-weight:500;margin:0;line-height:1.3}
-
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
-  h2{font-size:16px;font-weight:500;margin:0 0 12px;color:var(--ink-soft)}
+  /* ── One sheet per page; sections are parts of it, never boxes in it ── */
+  .sheet{background:var(--sheet);border-radius:8px;padding:24px 20px}
+  .part:not(.hide) ~ .part:not(.hide){border-top:1px solid var(--hair);margin-top:28px;padding-top:28px}
+  #scr-main > #btn-relock{margin-top:28px}
+  h2{font-size:18px;font-weight:600;line-height:1.35;margin:0 0 8px;color:var(--ink)}
   .note{font-size:14px;color:var(--muted);margin:0 0 16px;line-height:1.5}
-
-  label{display:block;font-size:13px;font-weight:500;color:var(--ink-soft);margin:0 0 8px}
+  label{display:block;font-size:14px;font-weight:500;color:var(--ink-2);margin:0 0 8px}
   .field{margin-bottom:16px}
-  input,select{
-    width:100%;padding:12px;font-size:16px;font-family:inherit;
-    border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);
+  input,select,textarea{
+    width:100%;min-height:48px;padding:12px;font:inherit;font-size:16px;
+    border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink);
   }
-  input:focus,select:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
-  .row{display:flex;gap:12px}
-  .row .field{flex:1 1 0}
+  textarea{resize:vertical;line-height:1.5}
+  input::placeholder,textarea::placeholder{color:var(--muted)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--cover);outline-offset:1px;border-color:var(--cover)}
+  a{color:var(--cover-deep);text-underline-offset:3px}
 
   button{
-    font-family:inherit;font-size:16px;font-weight:500;
-    border-radius:10px;border:1px solid transparent;
-    cursor:pointer;width:100%;padding:12px;
+    font:inherit;font-size:16px;font-weight:600;
+    border-radius:8px;border:1.5px solid transparent;
+    cursor:pointer;width:100%;min-height:48px;padding:12px 16px;
+    transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease),transform .12s var(--ease);
   }
+  button:active:not(:disabled){transform:scale(.98)}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--cover);outline-offset:2px}
   button:disabled{opacity:.45;cursor:not-allowed}
   .btn-primary{background:var(--ink);color:#fff}
-  .btn-secondary{background:#fff;border-color:var(--line);color:var(--ink-soft)}
-  .btn-danger{background:#fff;border-color:var(--err);color:var(--err)}
-  .btn-sm{width:auto;padding:8px 16px;font-size:14px}
+  .btn-secondary{background:#fff;border-color:var(--rule);color:var(--ink)}
+  .btn-ok{background:#fff;border-color:var(--ok);color:var(--ok)}
+  .btn-danger{background:#fff;border-color:var(--ink-2);color:var(--ink)}
+  .btn-sm{width:auto;min-height:40px;padding:8px 16px;font-size:14px}
+  @media (hover:hover){
+    .btn-primary:not(:disabled):hover,.btn-inline:not(:disabled):hover{background:#2B323A}
+    .btn-secondary:not(:disabled):hover{background:var(--cover-tint);border-color:#B9D9CA}
+    .btn-ok:not(:disabled):hover{background:var(--ok-bg)}
+    .btn-danger:not(:disabled):hover{background:var(--hair)}
+    .back:hover{color:#fff}
+  }
 
   .msg{padding:12px 16px;border-radius:8px;font-size:14px;margin-bottom:16px;line-height:1.5}
   .msg.err{background:var(--err-bg);color:var(--err)}
   .msg.warn{background:var(--warn-bg);color:var(--warn)}
   .msg.ok{background:var(--ok-bg);color:var(--ok)}
   .hide{display:none}
+  .center{text-align:center}
   .spacer{height:12px}
+  .row{display:flex;gap:12px}
+  .row .field{flex:1 1 0}
 
-  .punch-list{display:flex;flex-direction:column;gap:8px}
-  .punch-card{border:1px solid var(--line);border-radius:8px;padding:12px 16px}
-  .punch-card.voided{opacity:.55}
-  .punch-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:4px}
-  .punch-time{font-family:var(--mono);font-size:16px;font-weight:500}
-  .punch-type{font-size:13px;font-weight:500}
+  /* ── Name label: ruled rows, label left, value right ── */
+  .rows{margin:0 0 24px;padding:0}
+  .rows div:first-child{padding-top:0}
+  .rows div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+  .rows dt{font-size:14px;color:var(--muted)}
+  .rows dd{margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  /* Punches as log lines: time in the margin */
+  .punch-list{position:relative;padding-left:80px}
+  .punch-list::before{content:"";position:absolute;left:68px;top:0;bottom:0;width:2px;background:var(--margin)}
+  .punch-card{position:relative;padding:12px 0;border-bottom:1px solid var(--hair)}
+  .punch-card.voided .punch-time,.punch-card.voided .punch-type,.punch-card.voided .punch-meta{color:var(--muted)}
+  .punch-card.voided .punch-type{text-decoration:line-through}
+  .punch-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:2px}
+  .punch-time{position:absolute;left:-80px;top:12px;width:60px;text-align:right;color:var(--margin);font-size:16px;font-weight:600}
+  .punch-type{font-size:15px;font-weight:600}
   .punch-type.in{color:var(--ok)}
-  .punch-type.out{color:var(--ink-soft)}
-  .punch-meta{font-size:13px;color:var(--muted);margin-bottom:8px}
+  .punch-type.out{color:var(--ink)}
+  .punch-meta{font-size:14px;color:var(--muted);margin-bottom:8px}
   .punch-actions{display:flex;gap:8px}
-  .voided-tag{display:inline-block;font-size:13px;font-weight:500;color:var(--err)}
-
-  .subform{border-top:1px dashed var(--line);margin-top:12px;padding-top:12px}
+  .voided-tag{display:inline-block;font-size:13px;font-weight:500;color:var(--muted)}
+  .subform{border-top:1px solid var(--hair);margin-top:12px;padding-top:12px}
   .subform .field{margin-bottom:12px}
   .subform-actions{display:flex;gap:8px}
   .subform-actions button{flex:1 1 0}
-
-  @media (max-width: 480px) {
-    .row{flex-direction:column}
-  }
-  /* Hover: one quiet surface step, pointer devices only. One easing curve. */
-  button,a{transition:background-color .15s cubic-bezier(.22,1,.36,1),border-color .15s cubic-bezier(.22,1,.36,1),color .15s cubic-bezier(.22,1,.36,1)}
-  @media (hover:hover){
-    .btn-primary:not(:disabled):hover,.btn-submit:not(:disabled):hover,.btn-inline:not(:disabled):hover,.notice button:hover{background:var(--ink-soft)}
-    .btn-secondary:not(:disabled):hover,.btn-toggle:not(.selected):not(:disabled):hover,.tab-btn:not(.active):hover,.weekday-btn:not(.selected):hover{background:var(--paper)}
-    .btn-ok:not(:disabled):hover{background:var(--ok-bg)}
-    .btn-danger:not(:disabled):hover{background:var(--err-bg)}
-    .btn-text:hover{color:var(--ink-soft)}
-    a.tool-card:hover{border-color:var(--muted)}
-  }
+  @media (max-width: 480px){ .row{flex-direction:column;gap:0} }
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <a class="back-link" href="admin.html">← Admin</a>
+  <header class="cover cover-admin">
+    <a class="back" href="admin.html"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>Admin tools</a>
+    <h1 class="title">Fix a punch</h1>
+  </header>
 
-  <div class="band">
-    <p class="eyebrow">Admin only</p>
-    <p class="title">Fix a punch</p>
-  </div>
+  <main class="sheet">
 
   <!-- Step 1: unlock -->
-  <section id="scr-lock" class="card">
+  <section id="scr-lock" class="part">
     <h2>Password</h2>
     <p class="note">Same password as the other admin tools</p>
     <div id="lock-msg"></div>
     <div class="field">
-      <input id="f-password" type="password" autocomplete="off" placeholder="Admin password">
+      <input id="f-password" type="password" autocomplete="off" placeholder="Admin password" aria-label="Admin password">
     </div>
     <button class="btn-primary" id="btn-unlock">Unlock</button>
   </section>
@@ -133,7 +148,7 @@
   <!-- Step 2: main -->
   <section id="scr-main" class="hide">
 
-    <div class="card">
+    <div class="part">
       <h2>Your name</h2>
       <p class="note">Recorded on every correction you make, so there's a record of who fixed what</p>
       <div class="field">
@@ -141,7 +156,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="part">
       <h2>Find a punch</h2>
       <div id="search-msg"></div>
       <div class="field">
@@ -161,7 +176,7 @@
       </div>
     </div>
 
-    <div class="card">
+    <div class="part">
       <h2>Add a missing punch</h2>
       <p class="note">Use this when a practice happened but nothing was ever recorded — for example, the player forgot to check in, or was offline and it never made it through.</p>
       <div id="add-msg"></div>
@@ -200,6 +215,8 @@
 
     <button class="btn-secondary" id="btn-relock">Lock again</button>
   </section>
+
+  </main>
 
 </div>
 
@@ -251,6 +268,17 @@ const ERROR_MESSAGES = {
   NO_CHANGE: 'Nothing was changed.',
   ALREADY_VOIDED: 'This punch has already been voided.'
 };
+
+/* One date style across the log: "Fri 5 Dec" (short: "5 Dec") */
+function fmtDay(ymd, short){
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(String(ymd || ''));
+  if (!m) return String(ymd || '');
+  const d = new Date(+m[1], +m[2] - 1, +m[3]);
+  return d.toLocaleDateString('en-GB', short ? { day:'numeric', month:'short' } : { weekday:'short', day:'numeric', month:'short' });
+}
+
+/* 5. Plain words for the location check, not the raw codes */
+const GEO_LABEL = { OK:'Location OK', OUT_OF_RANGE:'Out of range', TIMEOUT:'No GPS fix', DENIED:'Location off', UNSUPPORTED:'No GPS', MANUAL:'Added by admin' };
 
 const state = { password: '', locations: [] };
 
@@ -333,8 +361,8 @@ async function search(){
 
 function renderPunchList(name, code, date, events){
   $('search-who').textContent = events.length
-    ? `${name} (${code}) — ${date} — ${events.length} punch(es) found`
-    : `${name} (${code}) — ${date} — no punches found. Use "Add a missing punch" below if one should exist.`;
+    ? `${name} (${code}) · ${fmtDay(date)} · ${events.length} punch(es) found`
+    : `${name} (${code}) · ${fmtDay(date)} · no punches found. Use "Add a missing punch" below if one should exist.`;
 
   const list = $('punch-list');
   list.innerHTML = '';
@@ -356,7 +384,7 @@ function renderPunchCard(ev, code){
       <span class="punch-time">${esc(timeStr)}</span>
       <span class="punch-type ${ev.punch_type === 'IN' ? 'in' : 'out'}">${esc(typeLabel)}</span>
     </div>
-    <div class="punch-meta">${esc(ev.practice_loc_name || ev.practice_loc_id || 'Unknown location')}${ev.geo_status ? ' · ' + esc(ev.geo_status) : ''}</div>
+    <div class="punch-meta">${esc(ev.practice_loc_name || ev.practice_loc_id || 'Unknown location')}${ev.geo_status ? ' · ' + esc(GEO_LABEL[ev.geo_status] || ev.geo_status) : ''}</div>
   `;
 
   if (ev.is_voided){

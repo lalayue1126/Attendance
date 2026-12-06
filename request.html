@@ -3,72 +3,87 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#16202B">
+<meta name="theme-color" content="#17624A">
 <title>Report a missed punch</title>
 <style>
   :root{
-    --ink:#16202B;
-    --ink-soft:#3A4753;
-    --muted:#5F6A73;
-    --line:#D8DEDC;
-    --paper:#EFF2F1;
-    --card:#FFFFFF;
-    --paper-2:#E9EDEC;
-    --on-ink-muted:#8FA2B0;
-    --ok:#0F6E4F;
-    --ok-bg:#E4F1EB;
-    --warn:#9A4C15;
-    --warn-bg:#FBEEE2;
-    --err:#9B2C2C;
-    --err-bg:#FBEAEA;
-    --mono:ui-monospace,SFMono-Regular,"SF Mono",Menlo,Consolas,monospace;
+    --cover:#17624A;        /* exercise-book cover: the page ground */
+    --cover-deep:#0F4A37;
+    --cover-ink:#CFE5DA;    /* secondary text on the cover */
+    --cover-tint:#E3F1EB;
+    --sheet:#FFFFFF;
+    --ink:#15191E;
+    --ink-2:#4A545C;
+    --muted:#5C6770;
+    --rule:#CFD6DA;
+    --hair:#E4E8EA;
+    --margin:#D23B2F;       /* the margin rule: marks time, nothing else */
+    --ok:#0F6E4F;  --ok-bg:#E4F1EB;
+    --warn:#8A4B0F; --warn-bg:#FBF0E1;
+    --err:#A3262A; --err-bg:#FCEBEA;
+    --ease:cubic-bezier(.22,1,.36,1);
   }
-  *{box-sizing:border-box}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
   html,body{margin:0;padding:0}
+  html{background:var(--cover);scrollbar-color:var(--rule) transparent}
   body{
-    background:var(--paper);
-    color:var(--ink);
+    background:var(--cover);color:var(--ink);
     font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-    font-size:16px;line-height:1.6;
+    font-size:16px;line-height:1.5;font-variant-numeric:tabular-nums;
     min-height:100vh;
     padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+    caret-color:var(--cover);accent-color:var(--cover);
   }
-  .wrap{max-width:420px;margin:0 auto;padding:0 16px 40px}
+  ::selection{background:var(--cover-tint);color:var(--cover-deep)}
+  .wrap{max-width:480px;margin:0 auto;padding:16px 16px 40px}
 
-  .band{background:var(--ink);color:#fff;margin:0 -16px 20px;padding:16px 20px}
-  .band .eyebrow{
-    font-family:var(--mono);font-size:12px;
-    color:var(--on-ink-muted);margin:0 0 4px;
-  }
-  .band .title{font-size:20px;font-weight:500;margin:0;line-height:1.3}
+  /* ── Cover: the page's title sits on the cover itself ── */
+  .cover{display:flex;align-items:baseline;justify-content:space-between;gap:16px;color:#fff;padding:4px 4px 16px}
+  .cover h1{font-size:18px;font-weight:600;line-height:1.3;margin:0}
+  .cover .date{font-size:14px;color:var(--cover-ink)}
+  .cover-admin{display:block;padding:0 4px 20px}
+  .cover .title{font-size:24px;font-weight:600;line-height:1.25;margin:0}
+  .back{display:inline-flex;align-items:center;gap:4px;min-height:40px;color:var(--cover-ink);text-decoration:none;font-size:14px;font-weight:500}
+  .cover a:focus-visible,.foot a:focus-visible{outline-color:#fff}
 
-  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px;margin-bottom:16px}
-  h2{font-size:16px;font-weight:500;margin:0 0 4px}
+  /* ── One sheet per page; sections are parts of it, never boxes in it ── */
+  .sheet{background:var(--sheet);border-radius:8px;padding:24px 20px}
+  .part:not(.hide) ~ .part:not(.hide){border-top:1px solid var(--hair);margin-top:28px;padding-top:28px}
+  #scr-main > #btn-relock{margin-top:28px}
+  h2{font-size:18px;font-weight:600;line-height:1.35;margin:0 0 8px;color:var(--ink)}
   .note{font-size:14px;color:var(--muted);margin:0 0 16px;line-height:1.5}
-  .who{font-size:14px;color:var(--muted);margin:0 0 16px;font-family:var(--mono)}
-
-  label{display:block;font-size:13px;font-weight:500;color:var(--ink-soft);margin:0 0 8px}
+  label{display:block;font-size:14px;font-weight:500;color:var(--ink-2);margin:0 0 8px}
   .field{margin-bottom:16px}
   input,select,textarea{
-    width:100%;padding:12px;font-size:16px;font-family:inherit;
-    border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink);
+    width:100%;min-height:48px;padding:12px;font:inherit;font-size:16px;
+    border:1px solid var(--rule);border-radius:8px;background:#fff;color:var(--ink);
   }
-  textarea{min-height:80px;resize:vertical;line-height:1.5}
-  input:focus,select:focus,textarea:focus{outline:2px solid var(--ink);outline-offset:1px;border-color:var(--ink)}
-  .row{display:flex;gap:12px}
-  .row .field{flex:1 1 0}
-
-  .check-row{display:flex;align-items:center;gap:8px;margin-bottom:16px}
-  .check-row input[type=checkbox]{width:auto;accent-color:var(--ink)}
-  .check-row label{margin:0;font-size:14px;font-weight:400;color:var(--ink)}
+  textarea{resize:vertical;line-height:1.5}
+  input::placeholder,textarea::placeholder{color:var(--muted)}
+  input:focus,select:focus,textarea:focus{outline:2px solid var(--cover);outline-offset:1px;border-color:var(--cover)}
+  a{color:var(--cover-deep);text-underline-offset:3px}
 
   button{
-    font-family:inherit;font-size:16px;font-weight:500;
-    border-radius:10px;border:1px solid transparent;
-    cursor:pointer;width:100%;padding:12px;
+    font:inherit;font-size:16px;font-weight:600;
+    border-radius:8px;border:1.5px solid transparent;
+    cursor:pointer;width:100%;min-height:48px;padding:12px 16px;
+    transition:background-color .15s var(--ease),border-color .15s var(--ease),color .15s var(--ease),transform .12s var(--ease);
   }
+  button:active:not(:disabled){transform:scale(.98)}
+  button:focus-visible,a:focus-visible{outline:2px solid var(--cover);outline-offset:2px}
   button:disabled{opacity:.45;cursor:not-allowed}
   .btn-primary{background:var(--ink);color:#fff}
+  .btn-secondary{background:#fff;border-color:var(--rule);color:var(--ink)}
+  .btn-ok{background:#fff;border-color:var(--ok);color:var(--ok)}
+  .btn-danger{background:#fff;border-color:var(--ink-2);color:var(--ink)}
+  .btn-sm{width:auto;min-height:40px;padding:8px 16px;font-size:14px}
+  @media (hover:hover){
+    .btn-primary:not(:disabled):hover,.btn-inline:not(:disabled):hover{background:#2B323A}
+    .btn-secondary:not(:disabled):hover{background:var(--cover-tint);border-color:#B9D9CA}
+    .btn-ok:not(:disabled):hover{background:var(--ok-bg)}
+    .btn-danger:not(:disabled):hover{background:var(--hair)}
+    .back:hover{color:#fff}
+  }
 
   .msg{padding:12px 16px;border-radius:8px;font-size:14px;margin-bottom:16px;line-height:1.5}
   .msg.err{background:var(--err-bg);color:var(--err)}
@@ -76,30 +91,36 @@
   .msg.ok{background:var(--ok-bg);color:var(--ok)}
   .hide{display:none}
   .center{text-align:center}
+  .spacer{height:12px}
+  .row{display:flex;gap:12px}
+  .row .field{flex:1 1 0}
 
-  .early-leave-field{border-top:1px dashed var(--line);padding-top:16px}
-  /* Hover: one quiet surface step, pointer devices only. One easing curve. */
-  button,a{transition:background-color .15s cubic-bezier(.22,1,.36,1),border-color .15s cubic-bezier(.22,1,.36,1),color .15s cubic-bezier(.22,1,.36,1)}
-  @media (hover:hover){
-    .btn-primary:not(:disabled):hover,.btn-submit:not(:disabled):hover,.btn-inline:not(:disabled):hover,.notice button:hover{background:var(--ink-soft)}
-    .btn-secondary:not(:disabled):hover,.btn-toggle:not(.selected):not(:disabled):hover,.tab-btn:not(.active):hover,.weekday-btn:not(.selected):hover{background:var(--paper)}
-    .btn-ok:not(:disabled):hover{background:var(--ok-bg)}
-    .btn-danger:not(:disabled):hover{background:var(--err-bg)}
-    .btn-text:hover{color:var(--ink-soft)}
-    a.tool-card:hover{border-color:var(--muted)}
-  }
+  /* ── Name label: ruled rows, label left, value right ── */
+  .rows{margin:0 0 24px;padding:0}
+  .rows div:first-child{padding-top:0}
+  .rows div{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:12px 0;border-bottom:1px solid var(--rule)}
+  .rows dt{font-size:14px;color:var(--muted)}
+  .rows dd{margin:0;text-align:right;font-weight:500;overflow-wrap:anywhere}
+  @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+  textarea{min-height:96px}
+  .check-row{display:flex;align-items:flex-start;gap:12px;margin-bottom:16px}
+  .check-row input[type=checkbox]{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none}
+  .check-row label{margin:0;font-size:15px;font-weight:400;color:var(--ink)}
+  .early-leave-field{border-top:1px solid var(--hair);padding-top:16px}
 </style>
 </head>
 <body>
 <div class="wrap">
 
-  <div class="band">
-    <p class="eyebrow">Missed punch</p>
-    <p class="title">Report a missed punch</p>
-  </div>
+  <header class="cover">
+    <h1>Report a missed punch</h1>
+  </header>
+
+  <main class="sheet">
 
   <!-- No token on this device -->
-  <section id="scr-no-token" class="card hide center">
+  <section id="scr-no-token" class="hide">
     <h2>Please register first</h2>
     <p class="note" style="margin:0">
       This device hasn’t been registered for check-in yet. Please open the check-in page
@@ -108,13 +129,15 @@
   </section>
 
   <!-- Loading -->
-  <section id="scr-boot" class="card center">
+  <section id="scr-boot" class="center">
     <p class="note" style="margin:0">Loading…</p>
   </section>
 
   <!-- Form -->
-  <section id="scr-form" class="card hide">
-    <p class="who" id="who">&nbsp;</p>
+  <section id="scr-form" class="hide">
+    <dl class="rows">
+      <div><dt>Player</dt><dd id="who">&nbsp;</dd></div>
+    </dl>
     <h2>What happened</h2>
     <p class="note">
       Use this if you took part in a practice but forgot to check in (or forgot to tap
@@ -158,12 +181,14 @@
   </section>
 
   <!-- Done -->
-  <section id="scr-done" class="card hide center">
+  <section id="scr-done" class="hide">
     <h2>Submitted</h2>
     <p class="note" style="margin:0">
       Your request has been sent to your coach for approval. It won’t appear in your hours until then.
     </p>
   </section>
+
+  </main>
 
 </div>
 
