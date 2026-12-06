@@ -139,6 +139,18 @@
   .log-line{position:relative;margin:0;padding:10px 0;font-size:15px;color:var(--ink-2);border-bottom:1px solid var(--hair)}
   .log-line time{position:absolute;left:-80px;width:60px;text-align:right;color:var(--margin);font-weight:600}
 
+  /* Today's training: one log line per session, status on the right */
+  .sessions .log-line{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--ink)}
+  .sessions .where{min-width:0}
+  .sessions .where small{display:block;font-size:13px;color:var(--muted)}
+  .sessions .st{flex:none;font-size:13px;font-weight:600;color:var(--muted)}
+  .sessions .st.open{color:var(--ok)}
+  .sessions .st.done{color:var(--ink-2)}
+
+  /* Check in before its window opens: readable, plainly not tappable */
+  .btn-punch:disabled{opacity:1;background:var(--hair);border-color:var(--hair);color:var(--ink-2)}
+  .btn-punch:disabled .sub{color:var(--ink-2)}
+
   .links{border-top:1px solid var(--hair);margin-top:20px;padding-top:4px}
   .btn-text{display:block;width:100%;min-height:44px;padding:10px 0;background:none;border:none;color:var(--ink-2);font-size:15px;font-weight:500;text-decoration:underline;text-underline-offset:3px;text-align:center}
 
@@ -226,7 +238,9 @@
 
     <div class="geo pending" id="geo"><span class="dot"></span><span id="geo-text">Getting your location…</span></div>
 
-    <div class="log" aria-label="Today's log">
+    <p class="section-label hide" id="lbl-sessions">Today's training</p>
+    <div class="log sessions hide" id="sessions" aria-labelledby="lbl-sessions"></div>
+    <div class="log" id="last-log" aria-label="Today's log">
       <p class="log-line"><time id="log-time">–</time><span id="log-text">No check-ins today yet</span></p>
     </div>
 
@@ -369,7 +383,8 @@ function paintGeo(geo){
 /* ── State ────────────────────────────── */
 const state = {
   loc:null, token:null, geo:{ status:'PENDING' }, sending:false,
-  practiceLocations:[], selectedPracticeLoc:null, selectedType:null
+  practiceLocations:[], selectedPracticeLoc:null, selectedType:null,
+  sessions:[], clockOffset:0
 };
 
 /* ── Boot ────────────────────────────── */
@@ -448,6 +463,10 @@ async function openPunch(){
   // immediately, so they can't be tapped (and desync the selection state)
   // while this screen is still loading.
   $('practice-row').innerHTML = '';
+  state.sessions = [];
+  $('btn-in').disabled = false;
+  $('sub-in').textContent = '';
+  renderSessions();
   updateSubmitEnabled();
 
   getPosition().then(g => { state.geo = g; paintGeo(g); });   // Fetched in parallel
@@ -470,7 +489,9 @@ async function openPunch(){
       setMsg($('punch-msg'),
         'Couldn’t connect, and no practice locations are saved on this device yet. Please open this page once while online before using it offline.', 'err');
     } else {
-      selectType('IN');
+      // Today's schedule is unknown offline, so the page doesn't gate; the
+      // server still checks the window when the saved punch is sent.
+      applyGate(true);
     }
     return;
   }
@@ -494,16 +515,79 @@ async function openPunch(){
   $('lbl-name').textContent = r.name;
   $('lbl-code').textContent = r.employee_code || '—';
   paintLog(r.last);
+  state.sessions = r.sessions || [];
+  state.clockOffset = r.server_time_ms ? r.server_time_ms - Date.now() : 0;
 
   state.practiceLocations = r.practice_locations || [];
   store(LOC_CACHE_KEY, JSON.stringify(state.practiceLocations));
   renderPracticeLocations();
 
+  // Pre-select the location of the session that's on now (or next), when
+  // it's one of this link's locations. It can still be changed.
+  const focus = currentOrNextSession();
+  if (focus && focus.loc_id && state.practiceLocations.some(l => l.id === focus.loc_id)){
+    selectPracticeLoc(focus.loc_id);
+  }
+
   paintNotice(r.notice, r.notice_updated_at);
 
-  // Always pre-select Check In (this does not submit; it can still be changed)
-  selectType('IN');
+  // Pre-select Check In when its window is open (this does not submit)
+  applyGate(true);
 }
+
+/* ── Today's training and the check-in gate ──
+   A categorized player can Check In from 45 min before one of today's
+   sessions until it ends; with no sessions today it's open all day. The
+   server enforces the same rule (checkinGate() in Code.gs); this only keeps
+   the button honest. Times come from the server; clockOffset corrects for a
+   phone clock that's slightly off. */
+function nowMs(){ return Date.now() + state.clockOffset; }
+function openSession(){
+  const t = nowMs();
+  return state.sessions.find(s => t >= s.opens_ms && t <= s.end_ms) || null;
+}
+function currentOrNextSession(){
+  const t = nowMs();
+  return openSession() || state.sessions.find(s => s.opens_ms > t) || null;
+}
+function applyGate(preselect){
+  const t = nowMs();
+  const cur = openSession();
+  const next = state.sessions.find(s => s.opens_ms > t);
+  const open = !state.sessions.length || !!cur;
+  $('btn-in').disabled = !open;
+  $('sub-in').textContent = !state.sessions.length ? ''
+    : cur ? `Open until ${cur.end}`
+    : next ? `Opens ${next.opens_label}`
+    : 'Closed for today';
+  if (!open && state.selectedType === 'IN'){
+    state.selectedType = null;
+    $('btn-in').classList.remove('selected');
+    updateSubmitEnabled();
+  }
+  if (preselect && open) selectType('IN');
+  renderSessions();
+}
+function renderSessions(){
+  const has = state.sessions.length > 0, t = nowMs();
+  $('lbl-sessions').classList.toggle('hide', !has);
+  $('sessions').classList.toggle('hide', !has);
+  $('last-log').classList.toggle('hide', has);
+  $('sessions').innerHTML = state.sessions.map(s => {
+    const [label, kind] = s.checked_in_at ? [`Checked in ${s.checked_in_at}`, 'done']
+      : t > s.end_ms ? ['Ended', '']
+      : t >= s.opens_ms ? ['Open now', 'open']
+      : [`Opens ${s.opens_label}`, ''];
+    const where = `${s.loc_name || 'Any location'} · until ${s.end}`;
+    return `<p class="log-line"><time>${esc(s.start)}</time>` +
+      `<span class="where">${esc(where)}${s.note ? `<small>${esc(s.note)}</small>` : ''}</span>` +
+      `<span class="st ${kind}">${esc(label)}</span></p>`;
+  }).join('');
+}
+// Statuses and the Check In button follow the clock while the screen is open.
+setInterval(() => {
+  if (!$('scr-punch').classList.contains('hide') && state.sessions.length) applyGate(false);
+}, 30000);
 
 /* ── Today's log line: the last punch, its time in the margin ── */
 function paintLog(last){
@@ -561,6 +645,9 @@ async function submitPunch(){
   }
 
   if (!r.ok){
+    if (r.error === 'CLOSED'){
+      return setMsg($('punch-msg'), r.message || 'Check-in isn’t open right now.', 'warn');
+    }
     if (r.error === 'TOO_SOON'){
       return setMsg($('punch-msg'), 'You just did the same action. Duplicate check-ins aren’t recorded.', 'warn');
     }

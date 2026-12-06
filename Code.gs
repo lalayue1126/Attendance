@@ -76,7 +76,15 @@ const CONFIG = {
   // The FIRST practice of a day accepts punches from this many minutes before
   // its start; every later practice that day opens when the previous one ends.
   // Used to decide which session a punch belongs to (live punch and report).
-  CHECKIN_LEAD_MIN: 90
+  CHECKIN_LEAD_MIN: 90,
+
+  // Check-in GATE for categorized players (A/S/N/Y): on a day their
+  // category has sessions in its schedule sheet, a Check In is only accepted
+  // from this many minutes before a session starts until that session ends
+  // (start + hours). On a day with nothing scheduled for the category, and
+  // for uncategorized codes (e.g. E staff), check-in stays open all day.
+  // Leave Early is never gated. See checkinGate().
+  CHECKIN_OPEN_MIN: 45
 };
 
 const SHEETS = {
@@ -257,6 +265,7 @@ function handleState(req) {
 
   const last = getLastPunchToday(emp.employee_code);
   const notice = getAppNotice();
+  const bDate = businessDate(new Date());
 
   return {
     ok: true,
@@ -271,7 +280,12 @@ function handleState(req) {
       type: last.punch_type,
       type_label: TYPE_LABEL[last.punch_type] || last.punch_type,
       at_label: Utilities.formatDate(last.punched_at, CONFIG.TZ, 'HH:mm')
-    } : null
+    } : null,
+    // This player's sessions today (empty = check-in open all day). The page
+    // greys out Check In outside [opens_ms, end_ms]; handlePunch() enforces it.
+    sessions: sessionsForPlayer(emp.employee_code, bDate, getTodayEvents(emp.employee_code, bDate)),
+    checkin_open_min: CONFIG.CHECKIN_OPEN_MIN,
+    server_time_ms: Date.now()
   };
 }
 
@@ -320,6 +334,13 @@ function handlePunch(req) {
     if (last && last.punch_type === type &&
         (new Date() - last.punched_at) < CONFIG.DEDUP_WINDOW_SEC * 1000) {
       return { ok: false, error: 'TOO_SOON' };
+    }
+
+    // ── Check-in gate: a categorized player can only Check In from
+    // CHECKIN_OPEN_MIN before one of today's sessions until it ends.
+    if (type === 'IN') {
+      const gate = checkinGate(emp.employee_code, businessDate(new Date()), new Date());
+      if (!gate.open) return { ok: false, error: 'CLOSED', message: gate.message };
     }
 
     // ── Location check: FIXED is verified against the coordinates of the
@@ -759,6 +780,101 @@ function recomputeDayWorked(employeeCode, businessDateStr, dayEvents) {
     hours: isNum(worked.hours) ? worked.hours : 0,
     minutes: isNum(worked.minutes) ? worked.minutes : 0,
     matched: true
+  };
+}
+
+/**
+ * Today's training sessions for one player, from their category's schedule
+ * sheet (schedule_A/S/N/Y), oldest first. Used by the check-in screen to
+ * show the player's own schedule, and by checkinGate() to decide whether a
+ * Check In is allowed right now.
+ *
+ * A row applies when its employee_code is blank (whole category) or this
+ * player. Rows sharing a start time are one session: the most specific row
+ * wins (this player over the whole category, a named location over "any"),
+ * the same precedence findSchedule() uses. Uncategorized codes get [].
+ *
+ * todayEvents (optional, from getTodayEvents()) marks each session with the
+ * time the player checked in for it: the first Check In inside that
+ * session's window [opens, end] not already claimed by an earlier session.
+ */
+function sessionsForPlayer(employeeCode, businessDateStr, todayEvents) {
+  const category = categoryForEmployee(employeeCode);
+  if (!category) return [];
+  const code = String(employeeCode || '').trim().toUpperCase();
+
+  const byStart = {};
+  getScheduleTable(scheduleSheetName(category)).rows.forEach(r => {
+    if (normalizeDateStr(r.business_date) !== businessDateStr || !isValidSchedule(r)) return;
+    const rowCode = String(r.employee_code || '').trim().toUpperCase();
+    if (rowCode && rowCode !== code) return;
+    const start = padTimeStr(r.scheduled_start);
+    const score = (rowCode ? 2 : 0) + (String(r.practice_loc_id || '').trim() ? 1 : 0);
+    if (!byStart[start] || score >= byStart[start].score) byStart[start] = { row: r, score: score };
+  });
+  const starts = Object.keys(byStart).sort();
+  if (!starts.length) return [];
+
+  const locNames = {};
+  readTable(SHEETS.LOCATIONS).rows.forEach(l => { locNames[String(l.loc_id).trim()] = String(l.name); });
+  const hhmm = ms => Utilities.formatDate(new Date(ms), CONFIG.TZ, 'HH:mm');
+  const claimed = new Set();
+
+  return starts.map(start => {
+    const r = byStart[start].row;
+    const startMs = parseDateTime(businessDateStr, start).getTime();
+    const endMs = startMs + Number(r.scheduled_hours) * 3600000;
+    const opensMs = startMs - CONFIG.CHECKIN_OPEN_MIN * 60000;
+    const locId = String(r.practice_loc_id || '').trim();
+
+    let checkedInAt = '';
+    (todayEvents || []).some((ev, i) => {
+      const t = ev.punched_at.getTime();
+      if (ev.type !== 'IN' || claimed.has(i) || t < opensMs || t > endMs) return false;
+      claimed.add(i);
+      checkedInAt = hhmm(t);
+      return true;
+    });
+
+    return {
+      start: start,
+      end: hhmm(endMs),
+      hours: Number(r.scheduled_hours),
+      loc_id: locId,
+      loc_name: locId ? (locNames[locId] || locId) : '',
+      note: String(r.note || '').trim(),
+      opens_label: hhmm(opensMs),
+      opens_ms: opensMs,
+      start_ms: startMs,
+      end_ms: endMs,
+      checked_in_at: checkedInAt
+    };
+  });
+}
+
+/**
+ * Whether a Check In is allowed at `now` for this player (CONFIG.CHECKIN_OPEN_MIN).
+ * Open when the player has no sessions today (uncategorized, or nothing
+ * scheduled for the category), or when now falls inside some session's
+ * window [start − CHECKIN_OPEN_MIN, end]. Otherwise closed, with a message
+ * naming the next session's opening time, or saying the day's training is over.
+ */
+function checkinGate(employeeCode, businessDateStr, now) {
+  const sessions = sessionsForPlayer(employeeCode, businessDateStr);
+  if (!sessions.length) return { open: true };
+  const t = now.getTime();
+  if (sessions.some(s => t >= s.opens_ms && t <= s.end_ms)) return { open: true };
+
+  const next = sessions.find(s => s.opens_ms > t);
+  if (next) {
+    return {
+      open: false,
+      message: `Check-in for the ${next.start} session${next.loc_name ? ' at ' + next.loc_name : ''} opens at ${next.opens_label}.`
+    };
+  }
+  return {
+    open: false,
+    message: 'Today’s training has ended, so check-in is closed. If you attended, please report a missed punch.'
   };
 }
 
