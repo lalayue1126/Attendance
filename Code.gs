@@ -140,9 +140,23 @@ function resetScheduleCache() {
 function getScheduleTable(sheetName) {
   if (!_scheduleTableCache) _scheduleTableCache = {};
   if (!_scheduleTableCache[sheetName]) {
-    _scheduleTableCache[sheetName] = readTable(sheetName);
+    const t = readTable(sheetName);
+    // Index rows by normalized business date once, so per-date lookups don't
+    // re-scan (and re-format a Date cell for) every row of the sheet on each
+    // call — the report makes thousands of such lookups.
+    t.byDate = {};
+    t.rows.forEach(r => {
+      const d = normalizeDateStr(r.business_date);
+      (t.byDate[d] = t.byDate[d] || []).push(r);
+    });
+    _scheduleTableCache[sheetName] = t;
   }
   return _scheduleTableCache[sheetName];
+}
+
+/** The rows of a schedule sheet for one business date ('yyyy-MM-dd'), from the per-request cache. */
+function scheduleRowsForDate(sheetName, businessDateStr) {
+  return getScheduleTable(sheetName).byDate[businessDateStr] || [];
 }
 
 const MODE_LABEL = {
@@ -548,7 +562,7 @@ function findSchedule(businessDateStr, employeeCode, practiceLocId, referenceTim
     };
   }
 
-  const t = getScheduleTable(scheduleSheetName(category));
+  const dayRows = scheduleRowsForDate(scheduleSheetName(category), businessDateStr);
   const code = String(employeeCode || '').trim().toUpperCase();
   const loc = String(practiceLocId || '').trim().toUpperCase();
 
@@ -556,8 +570,7 @@ function findSchedule(businessDateStr, employeeCode, practiceLocId, referenceTim
   let bestScore = -1;
   let bestDiff = Infinity;
 
-  for (const r of t.rows) {
-    if (normalizeDateStr(r.business_date) !== businessDateStr) continue;
+  for (const r of dayRows) {
     if (!isValidSchedule(r)) continue;
 
     const rowCode = String(r.employee_code || '').trim().toUpperCase();
@@ -577,8 +590,8 @@ function findSchedule(businessDateStr, employeeCode, practiceLocId, referenceTim
       // the first one. Among open sessions the latest-starting one wins
       // (smallest diff); if none is open yet, the earliest upcoming wins.
       let prevEnd = -Infinity;
-      for (const o of t.rows) {
-        if (normalizeDateStr(o.business_date) !== businessDateStr || !isValidSchedule(o)) continue;
+      for (const o of dayRows) {
+        if (!isValidSchedule(o)) continue;
         const oStart = parseDateTime(businessDateStr, normalizeTimeStr(o.scheduled_start));
         if (oStart.getTime() >= rowStart.getTime()) continue;
         prevEnd = Math.max(prevEnd, oStart.getTime() + Number(o.scheduled_hours) * 3600000);
@@ -676,9 +689,7 @@ function computeDayWorked(schedule, businessDateStr, events) {
 function distinctSessionStarts(businessDateStr, categories) {
   const starts = {};
   categories.forEach(cat => {
-    const t = getScheduleTable(scheduleSheetName(cat));
-    t.rows.forEach(r => {
-      if (normalizeDateStr(r.business_date) !== businessDateStr) return;
+    scheduleRowsForDate(scheduleSheetName(cat), businessDateStr).forEach(r => {
       if (!isValidSchedule(r)) return;
       starts[padTimeStr(r.scheduled_start)] = true;
     });
@@ -694,8 +705,8 @@ function distinctSessionStarts(businessDateStr, categories) {
 function distinctSessionEnds(businessDateStr, categories, starts) {
   const maxHours = {};
   categories.forEach(cat => {
-    getScheduleTable(scheduleSheetName(cat)).rows.forEach(r => {
-      if (normalizeDateStr(r.business_date) !== businessDateStr || !isValidSchedule(r)) return;
+    scheduleRowsForDate(scheduleSheetName(cat), businessDateStr).forEach(r => {
+      if (!isValidSchedule(r)) return;
       const k = padTimeStr(r.scheduled_start);
       maxHours[k] = Math.max(maxHours[k] || 0, Number(r.scheduled_hours));
     });
@@ -804,8 +815,8 @@ function sessionsForPlayer(employeeCode, businessDateStr, todayEvents) {
   const code = String(employeeCode || '').trim().toUpperCase();
 
   const byStart = {};
-  getScheduleTable(scheduleSheetName(category)).rows.forEach(r => {
-    if (normalizeDateStr(r.business_date) !== businessDateStr || !isValidSchedule(r)) return;
+  scheduleRowsForDate(scheduleSheetName(category), businessDateStr).forEach(r => {
+    if (!isValidSchedule(r)) return;
     const rowCode = String(r.employee_code || '').trim().toUpperCase();
     if (rowCode && rowCode !== code) return;
     const start = padTimeStr(r.scheduled_start);
@@ -1751,10 +1762,19 @@ function readEventRowsInRange(startDate) {
   const now = new Date();
   const monthStart = Utilities.formatDate(new Date(now.getFullYear(), now.getMonth(), 1), CONFIG.TZ, 'yyyy-MM-dd');
   if (startDate < monthStart) {
-    const archiveSheet = sheet(SHEETS.EVENTS_ARCHIVE);
-    const archiveLastRow = archiveSheet.getLastRow();
-    if (archiveLastRow >= 2) {
-      const archiveValues = archiveSheet.getRange(2, 1, archiveLastRow - 1, t.headers.length).getValues();
+    // The archive sheet may not exist yet (setup() not re-run since it was
+    // added) — then there's simply nothing archived to read. Its columns are
+    // mapped by header name onto punch_events' layout rather than assumed
+    // identical, so a column added to one sheet but not the other can't
+    // shift values or push the read past the archive's last column.
+    const archiveSheet = SpreadsheetApp.openById(CONFIG.SHEET_ID).getSheetByName(SHEETS.EVENTS_ARCHIVE);
+    const archiveLastRow = archiveSheet ? archiveSheet.getLastRow() : 0;
+    const archiveLastCol = archiveSheet ? archiveSheet.getLastColumn() : 0;
+    if (archiveLastRow >= 2 && archiveLastCol >= 1) {
+      const archiveHeaders = archiveSheet.getRange(1, 1, 1, archiveLastCol).getValues()[0].map(h => String(h).trim());
+      const srcIdx = t.headers.map(h => archiveHeaders.indexOf(String(h).trim()));
+      const archiveValues = archiveSheet.getRange(2, 1, archiveLastRow - 1, archiveLastCol).getValues()
+        .map(r => srcIdx.map(i => (i === -1 ? '' : r[i])));
       values = archiveValues.concat(values);
     }
   }
