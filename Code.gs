@@ -1895,6 +1895,13 @@ function handleReport(req) {
   if (!report.dataRows.length) {
     return { ok: false, error: 'NO_DATA', message: 'No matching players were found for this filter.' };
   }
+  // Dates with no schedule row are dropped (see above), so with no schedule
+  // at all in the range the "report" would be every player at 0 — say why
+  // instead of overwriting the report sheet with that.
+  if (!report.columnCount) {
+    return { ok: false, error: 'NO_SCHEDULE',
+             message: 'No practices are scheduled in this date range for the selected players. Add them on the Add schedule page first.' };
+  }
 
   const empDescParts = [];
   if (empCodesFilter.length) empDescParts.push(empCodesFilter.join(', '));
